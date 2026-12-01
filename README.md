@@ -12,3 +12,4 @@ Site dos apps e downloads do **AdaptaSys Mercado**, por AdaptaSys - Sistemas Int
 **Instalador para Windows:** [última versão](https://github.com/adaptasystemas/AdaptasysMercado/releases/latest)
 
 Este repositório é atualizado automaticamente a cada versão. Não edite os arquivos à mão.
+
