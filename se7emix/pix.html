@@ -6,30 +6,36 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#EEF3FB;color:#0A1A3F;min-height:100vh}
-.tp{background:#071A45;color:#fff;padding:22px 16px 74px;text-align:center}
-.tp img{height:58px;max-width:70%;object-fit:contain;display:block;margin:0 auto 6px}
-.tp b{font-size:17px;letter-spacing:.3px;display:block;padding-top:8px}
-.wr{max-width:420px;margin:-52px auto 0;padding:0 14px 28px}
-.c{background:#fff;border-radius:22px;padding:22px 18px;text-align:center;box-shadow:0 8px 28px rgba(7,26,69,.12)}
-.lj{font-size:14px;color:#5B6A88;margin:0 0 2px}
-.v{font-size:42px;font-weight:800;margin:2px 0 4px;letter-spacing:-.5px}
-.ex{font-size:13px;color:#5B6A88;margin:0 0 18px}
-.qr{width:190px;height:190px;margin:0 auto;border:1px solid #DCE4F2;border-radius:14px;padding:8px;background:#fff;display:block}
-.bt{width:100%;border:0;border-radius:16px;background:#FFC629;color:#071A45;font-size:20px;font-weight:800;padding:20px 12px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 4px 0 #D9A400}
+.tp{background:#071A45;color:#fff;padding:14px 16px 52px;display:flex;align-items:center;gap:12px;justify-content:center}
+.lg{width:54px;height:54px;border-radius:50%;background:#fff;border:3px solid #FFC629;display:flex;align-items:center;justify-content:center;flex:none;overflow:hidden;font-weight:800;font-size:13px;color:#071A45}
+.lg img{width:100%;height:100%;object-fit:contain}
+.nm{line-height:1.25;min-width:0}.nm b{display:block;font-size:16px}.nm span{font-size:10.5px;color:#A9C3F5;letter-spacing:.3px}
+.wr{max-width:420px;margin:-38px auto 0;padding:0 12px 20px}
+.c{background:#fff;border-radius:20px;padding:16px 16px 14px;text-align:center;box-shadow:0 8px 28px rgba(7,26,69,.12)}
+.lj{font-size:14px;color:#33415F;margin:0}
+.lj2{font-size:12px;color:#5B6A88;margin:1px 0 0}
+.v{font-size:40px;font-weight:800;margin:4px 0 6px;letter-spacing:-.5px;line-height:1.1}
+.pl{display:inline-block;font-size:12px;padding:3px 12px;border-radius:999px;background:#FFF1C2;color:#6B4E10}
+.bt{width:100%;margin-top:12px;border:0;border-radius:16px;background:#FFC629;color:#071A45;font-size:20px;font-weight:800;padding:18px 12px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 4px 0 #D9A400}
 .bt:active{transform:translateY(2px);box-shadow:0 2px 0 #D9A400}.bt.ok{background:#12A150;color:#fff;box-shadow:0 4px 0 #0B7A3A}
 .bt svg{width:24px;height:24px}
-.cod{margin:14px 0 0;font-size:11.5px;color:#5B6A88;word-break:break-all;background:#EEF3FB;border-radius:10px;padding:10px;text-align:left;max-height:70px;overflow:auto;user-select:all}
-.pass{text-align:left;margin:18px 0 0;font-size:14px;color:#33415F;line-height:1.5;padding-left:0;list-style:none}
-.pass li{display:flex;gap:10px;margin:7px 0}
-.pass b{flex:none;width:22px;height:22px;border-radius:50%;background:#FFF1C2;color:#071A45;font-size:12px;display:flex;align-items:center;justify-content:center}
-.sep{border-top:1px solid #DCE4F2;margin:18px 0 12px;padding-top:12px;font-size:13px;color:#5B6A88}
+.ok2{display:none;background:#E4F5EA;color:#0B5A2B;border-radius:12px;padding:10px 12px;margin-top:10px;font-size:13px;text-align:left}
+.mid{display:flex;gap:12px;align-items:center;margin-top:12px;border-top:1px solid #DCE4F2;padding-top:12px;text-align:left}
+.qr{width:112px;height:112px;flex:none;border:1px solid #DCE4F2;border-radius:10px;padding:4px;background:#fff}
+.pass{margin:0;padding:0;list-style:none;font-size:13px;color:#33415F;line-height:1.35}
+.pass li{display:flex;gap:8px;margin:6px 0}
+.pass b{flex:none;width:20px;height:20px;border-radius:50%;background:#FFF1C2;color:#071A45;font-size:11px;display:flex;align-items:center;justify-content:center}
+.qn{font-size:11px;color:#5B6A88;margin-top:4px}
+.ac{margin-top:10px;border:1px solid #DCE4F2;border-radius:10px;padding:9px 12px;font-size:12.5px;color:#5B6A88;display:flex;justify-content:space-between;cursor:pointer;text-align:left}
+.cod{display:none;margin-top:6px;font-size:11px;color:#5B6A88;word-break:break-all;background:#EEF3FB;border-radius:10px;padding:10px;text-align:left;user-select:all}
+.aw{font-size:12px;color:#5B6A88;margin-top:10px}
 .st{padding:22px 6px}
 .st h2{margin:10px 0 4px;font-size:22px}.st p{margin:0;color:#5B6A88}
 .ico{width:64px;height:64px;border-radius:50%;margin:0 auto;display:flex;align-items:center;justify-content:center;background:#E4F5EA;color:#0F7A37}
 .ico.r{background:#FDECEA;color:#B42318}.ico svg{width:34px;height:34px}
-.rd{font-size:11.5px;color:#8A93A8;margin-top:16px;text-align:center}
+.rd{font-size:11.5px;color:#8A93A8;margin-top:12px;text-align:center}
 </style></head><body>
-<div class="tp"><b id="ln"></b></div><div class="wr"><div class="c" id="c"><p class="lj">Carregando…</p></div><div class="rd">Pagamento seguro via Pix</div></div>
+<div class="tp"><div class="lg" id="lg">PIX</div><div class="nm"><b id="ln"></b><span id="ls"></span></div></div><div class="wr"><div class="c" id="c"><p class="lj">Carregando…</p></div><div class="rd">Pagamento seguro via Pix · baixa automática</div></div>
 <script src="config.js"></script>
 <script>
 var C=window.MO_CFG||{},T=new URLSearchParams(location.search).get('t')||'',D=null,box=document.getElementById('c');
@@ -38,24 +44,28 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return
 var CHK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
     CPY='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>',
     XX='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
-function estado(ico,cls,t,s){if(D&&D.n)document.getElementById('ln').textContent=D.n;box.innerHTML='<div class="st"><div class="ico '+cls+'">'+ico+'</div><h2>'+t+'</h2><p>'+s+'</p></div>'}
+function estado(ico,cls,t,s){if(D)nomeLoja();box.innerHTML='<div class="st"><div class="ico '+cls+'">'+ico+'</div><h2>'+t+'</h2><p>'+s+'</p></div>'}
 function venceu(){return D&&D.exp&&Date.now()>Date.parse(D.exp)}
+function bonito(n){var peq={da:1,de:1,do:1,das:1,dos:1,e:1};return String(n||'').trim().toLowerCase().split(/\s+/).map(function(w,i){return i&&peq[w]?w:w.charAt(0).toUpperCase()+w.slice(1)}).join(' ')}
+function resta(){var ms=Date.parse(D.exp)-Date.now();if(!(ms>0))return '';var m=Math.floor(ms/60000),d=Math.floor(m/1440),h=Math.floor(m%1440/60),mi=m%60;return d?'Vence em '+d+(d>1?' dias':' dia')+(h?' e '+h+'h':''):h?'Vence em '+h+'h '+mi+'min':'Vence em '+mi+' min'}
+function nomeLoja(){var n=D&&D.n||'';var g=document.getElementById('lg');if(g&&!g.querySelector('img'))g.textContent=n.split(/\s+/).slice(0,2).map(function(w){return w.charAt(0)}).join('').toUpperCase()||'PIX';var p=n.split(/\s+/);document.getElementById('ln').textContent=p[0]?bonito(p[0]).toUpperCase():'';document.getElementById('ls').textContent=p.slice(1).join(' ').toUpperCase()}
 function tela(){
+  if(D)nomeLoja();
   if(!D)return estado(XX,'r','Link não encontrado','Peça um novo link para o mercado.');
   if(D.pago)return estado(CHK,'','Pagamento recebido','Obrigado! '+esc(D.n||'')+' já deu baixa.');
   if(D.canc||venceu())return estado(XX,'r','Este Pix venceu','Peça um novo link para o mercado.');
-  var ate=D.exp?new Date(D.exp).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
-  document.getElementById('ln').textContent=D.n||'';
-  box.innerHTML='<p class="lj">'+(D.cn?esc(D.cn)+', sua caderneta':'Sua caderneta')+'</p><div class="v">'+R(D.v)+'</div><p class="ex">'+(ate?'Pague até '+ate:'')+'</p>'
-   +'<button class="bt" id="cp" type="button">'+CPY+'<span>Copiar código Pix</span></button>'
-   +'<ol class="pass"><li><b>1</b><span>Toque no botão amarelo</span></li><li><b>2</b><span>No app do seu banco, abra <strong>Pix › Pix copia e cola</strong></span></li><li><b>3</b><span>Cole o código e confirme. A baixa é automática.</span></li></ol>'
-   +(D.qr64?'<div class="sep">Ou leia o QR Code com outro celular</div><img class="qr" alt="QR Code do Pix" src="data:image/png;base64,'+esc(D.qr64)+'">':'')
-   +'<div class="cod" id="cd">'+esc(D.cod)+'</div>';
+  box.innerHTML=(D.cn?'<p class="lj">Olá, <b>'+esc(bonito(D.cn))+'</b></p>':'')+'<p class="lj2">Sua conta no mercado · compras no fiado</p><div class="v">'+R(D.v)+'</div><span class="pl" id="rs">'+esc(resta())+'</span>'
+   +'<button class="bt" id="cp" type="button">'+CPY+'<span>Copiar código Pix</span></button><div class="ok2" id="ok2"><b>Agora é só abrir o app do seu banco</b><br>Escolha Pix › Pix copia e cola e cole o código.</div>'
+   +'<div class="mid">'+(D.qr64?'<div><img class="qr" alt="QR Code do Pix" src="data:image/png;base64,'+esc(D.qr64)+'"></div>':'')+'<div><ol class="pass"><li><b>1</b><span>Toque no botão amarelo</span></li><li><b>2</b><span>No banco: <strong>Pix › Pix copia e cola</strong></span></li><li><b>3</b><span>Cole e confirme</span></li></ol></div></div>'
+   +(D.qr64?'<div class="qn">QR para ler com outro celular</div>':'')
+   +'<div class="ac" id="ac"><span>Ver o código completo</span><span id="acs">▾</span></div><div class="cod" id="cd">'+esc(D.cod)+'</div><div class="aw">Aguardando o pagamento…</div>';
+  document.getElementById('ac').onclick=function(){var e=document.getElementById('cd'),o=e.style.display=='block';e.style.display=o?'none':'block';document.getElementById('acs').textContent=o?'▾':'▴'};
+  var rs=document.getElementById('rs');if(rs&&!rs.textContent)rs.style.display='none';
   document.getElementById('cp').onclick=copiar;
 }
 function copiar(){
-  var b=document.getElementById('cp'),t=D.cod,feito=function(){b.classList.add('ok');b.innerHTML=CHK+'<span>Código copiado!</span>';setTimeout(function(){b.classList.remove('ok');b.innerHTML=CPY+'<span>Copiar código Pix</span>'},3500)};
-  function antigo(){var a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.focus();a.select();a.setSelectionRange(0,t.length);var ok=false;try{ok=document.execCommand('copy')}catch(e){}document.body.removeChild(a);if(ok)feito();else{var c=document.getElementById('cd');var r=document.createRange();r.selectNodeContents(c);var s=getSelection();s.removeAllRanges();s.addRange(r);b.querySelector('span').textContent='Segure no código abaixo e copie'}}
+  var b=document.getElementById('cp'),t=D.cod,feito=function(){b.classList.add('ok');b.innerHTML=CHK+'<span>Código copiado!</span>';document.getElementById('ok2').style.display='block';setTimeout(function(){b.classList.remove('ok');b.innerHTML=CPY+'<span>Copiar código Pix</span>'},6000)};
+  function antigo(){var a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.focus();a.select();a.setSelectionRange(0,t.length);var ok=false;try{ok=document.execCommand('copy')}catch(e){}document.body.removeChild(a);if(ok)feito();else{var c=document.getElementById('cd');c.style.display='block';var r=document.createRange();r.selectNodeContents(c);var s=getSelection();s.removeAllRanges();s.addRange(r);b.querySelector('span').textContent='Segure no código abaixo e copie'}}
   if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(feito,antigo);else antigo();
 }
 var K='';
@@ -65,5 +75,7 @@ function buscar(){
   return fetch(C.sbUrl.replace(/\/$/,'')+'/rest/v1/rpc/pix_ver',{method:'POST',headers:{'content-type':'application/json',apikey:C.sbKey,authorization:'Bearer '+C.sbKey},body:JSON.stringify({p_id:T})})
    .then(function(r){return r.ok?r.json():null}).then(function(j){D=j&&j.cod?j:null;var k=chave();if(k!=K){K=k;tela()}}).catch(function(){if(!D)estado(XX,'r','Sem conexão','Confira a internet e abra o link de novo.')});
 }
+fetch(C.sbUrl.replace(/\/$/,'')+'/rest/v1/rpc/pix_logo',{method:'POST',headers:{'content-type':'application/json',apikey:C.sbKey,authorization:'Bearer '+C.sbKey},body:'{}'}).then(function(r){return r.ok?r.json():null}).then(function(l){if(l&&/^data:image\//.test(l)){var g=document.getElementById('lg');g.textContent='';var i=new Image();i.alt='';i.src=l;g.appendChild(i)}}).catch(function(){});
+setInterval(function(){var r=document.getElementById('rs');if(r&&D&&!D.pago)r.textContent=resta()},30000);
 buscar();setInterval(function(){if(D&&(D.pago||D.canc))return;buscar()},6000);
 </script></body></html>
