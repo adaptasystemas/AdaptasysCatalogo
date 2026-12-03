@@ -5,26 +5,31 @@
 <title>Pagar com Pix</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#F4F6F5;color:#16201B;min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:20px 14px}
-.c{width:100%;max-width:420px;background:#fff;border:1px solid #E3E8E5;border-radius:20px;padding:22px 20px;text-align:center}
-.lj{font-size:14px;color:#5B6862;margin:0 0 2px}
-.v{font-size:38px;font-weight:700;margin:2px 0 4px;letter-spacing:-.5px}
-.ex{font-size:13px;color:#5B6862;margin:0 0 16px}
-.qr{width:210px;height:210px;margin:0 auto 14px;border:1px solid #E3E8E5;border-radius:14px;padding:8px;background:#fff;display:block}
-.bt{width:100%;border:0;border-radius:14px;background:#16A34A;color:#fff;font-size:18px;font-weight:700;padding:17px 12px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px}
-.bt:active{transform:scale(.99)}.bt.ok{background:#0F7A37}
-.bt svg{width:22px;height:22px}
-.cod{margin:14px 0 0;font-size:11.5px;color:#5B6862;word-break:break-all;background:#F4F6F5;border-radius:10px;padding:10px;text-align:left;max-height:74px;overflow:auto;user-select:all}
-.pass{text-align:left;margin:16px 0 0;font-size:14px;color:#33413A;line-height:1.55;padding-left:0;list-style:none}
-.pass li{display:flex;gap:10px;margin:6px 0}
-.pass b{flex:none;width:22px;height:22px;border-radius:50%;background:#E4F5EA;color:#0F7A37;font-size:12px;display:flex;align-items:center;justify-content:center}
-.st{padding:26px 6px}
-.st h2{margin:10px 0 4px;font-size:22px}.st p{margin:0;color:#5B6862}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#EEF3FB;color:#0A1A3F;min-height:100vh}
+.tp{background:#071A45;color:#fff;padding:22px 16px 74px;text-align:center}
+.tp img{height:58px;max-width:70%;object-fit:contain;display:block;margin:0 auto 6px}
+.tp b{font-size:17px;letter-spacing:.3px;display:block;padding-top:8px}
+.wr{max-width:420px;margin:-52px auto 0;padding:0 14px 28px}
+.c{background:#fff;border-radius:22px;padding:22px 18px;text-align:center;box-shadow:0 8px 28px rgba(7,26,69,.12)}
+.lj{font-size:14px;color:#5B6A88;margin:0 0 2px}
+.v{font-size:42px;font-weight:800;margin:2px 0 4px;letter-spacing:-.5px}
+.ex{font-size:13px;color:#5B6A88;margin:0 0 18px}
+.qr{width:190px;height:190px;margin:0 auto;border:1px solid #DCE4F2;border-radius:14px;padding:8px;background:#fff;display:block}
+.bt{width:100%;border:0;border-radius:16px;background:#FFC629;color:#071A45;font-size:20px;font-weight:800;padding:20px 12px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 4px 0 #D9A400}
+.bt:active{transform:translateY(2px);box-shadow:0 2px 0 #D9A400}.bt.ok{background:#12A150;color:#fff;box-shadow:0 4px 0 #0B7A3A}
+.bt svg{width:24px;height:24px}
+.cod{margin:14px 0 0;font-size:11.5px;color:#5B6A88;word-break:break-all;background:#EEF3FB;border-radius:10px;padding:10px;text-align:left;max-height:70px;overflow:auto;user-select:all}
+.pass{text-align:left;margin:18px 0 0;font-size:14px;color:#33415F;line-height:1.5;padding-left:0;list-style:none}
+.pass li{display:flex;gap:10px;margin:7px 0}
+.pass b{flex:none;width:22px;height:22px;border-radius:50%;background:#FFF1C2;color:#071A45;font-size:12px;display:flex;align-items:center;justify-content:center}
+.sep{border-top:1px solid #DCE4F2;margin:18px 0 12px;padding-top:12px;font-size:13px;color:#5B6A88}
+.st{padding:22px 6px}
+.st h2{margin:10px 0 4px;font-size:22px}.st p{margin:0;color:#5B6A88}
 .ico{width:64px;height:64px;border-radius:50%;margin:0 auto;display:flex;align-items:center;justify-content:center;background:#E4F5EA;color:#0F7A37}
 .ico.r{background:#FDECEA;color:#B42318}.ico svg{width:34px;height:34px}
-.rd{font-size:11.5px;color:#8A958F;margin-top:16px}
+.rd{font-size:11.5px;color:#8A93A8;margin-top:16px;text-align:center}
 </style></head><body>
-<div class="c" id="c"><p class="lj">Carregando…</p></div>
+<div class="tp"><b id="ln"></b></div><div class="wr"><div class="c" id="c"><p class="lj">Carregando…</p></div><div class="rd">Pagamento seguro via Pix</div></div>
 <script src="config.js"></script>
 <script>
 var C=window.MO_CFG||{},T=new URLSearchParams(location.search).get('t')||'',D=null,box=document.getElementById('c');
@@ -33,18 +38,19 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return
 var CHK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
     CPY='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>',
     XX='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
-function estado(ico,cls,t,s){box.innerHTML='<div class="st"><div class="ico '+cls+'">'+ico+'</div><h2>'+t+'</h2><p>'+s+'</p></div>'}
+function estado(ico,cls,t,s){if(D&&D.n)document.getElementById('ln').textContent=D.n;box.innerHTML='<div class="st"><div class="ico '+cls+'">'+ico+'</div><h2>'+t+'</h2><p>'+s+'</p></div>'}
 function venceu(){return D&&D.exp&&Date.now()>Date.parse(D.exp)}
 function tela(){
   if(!D)return estado(XX,'r','Link não encontrado','Peça um novo link para o mercado.');
   if(D.pago)return estado(CHK,'','Pagamento recebido','Obrigado! '+esc(D.n||'')+' já deu baixa.');
   if(D.canc||venceu())return estado(XX,'r','Este Pix venceu','Peça um novo link para o mercado.');
   var ate=D.exp?new Date(D.exp).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
-  box.innerHTML='<p class="lj">'+esc(D.n||'Pix')+'</p><div class="v">'+R(D.v)+'</div><p class="ex">'+(ate?'Pague até '+ate:'')+'</p>'
+  document.getElementById('ln').textContent=D.n||'';
+  box.innerHTML='<p class="lj">'+(D.cn?esc(D.cn)+', sua caderneta':'Sua caderneta')+'</p><div class="v">'+R(D.v)+'</div><p class="ex">'+(ate?'Pague até '+ate:'')+'</p>'
    +'<button class="bt" id="cp" type="button">'+CPY+'<span>Copiar código Pix</span></button>'
-   +'<ol class="pass"><li><b>1</b><span>Toque em <strong>Copiar código Pix</strong></span></li><li><b>2</b><span>Abra o app do seu banco e escolha <strong>Pix › Pix copia e cola</strong></span></li><li><b>3</b><span>Cole o código e confirme. A baixa é automática.</span></li></ol>'
-   +(D.qr64?'<p class="ex" style="margin:16px 0 8px">Ou leia o QR Code com outro celular</p><img class="qr" alt="QR Code do Pix" src="data:image/png;base64,'+esc(D.qr64)+'">':'')
-   +'<div class="cod" id="cd">'+esc(D.cod)+'</div><div class="rd">Pagamento seguro via Pix</div>';
+   +'<ol class="pass"><li><b>1</b><span>Toque no botão amarelo</span></li><li><b>2</b><span>No app do seu banco, abra <strong>Pix › Pix copia e cola</strong></span></li><li><b>3</b><span>Cole o código e confirme. A baixa é automática.</span></li></ol>'
+   +(D.qr64?'<div class="sep">Ou leia o QR Code com outro celular</div><img class="qr" alt="QR Code do Pix" src="data:image/png;base64,'+esc(D.qr64)+'">':'')
+   +'<div class="cod" id="cd">'+esc(D.cod)+'</div>';
   document.getElementById('cp').onclick=copiar;
 }
 function copiar(){
