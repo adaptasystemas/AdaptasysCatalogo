@@ -201,7 +201,10 @@ body.cust .pcard .b.w,.pcard .b.w{padding:6px 10px;min-height:36px;font-size:15p
 .ofs{font-size:15px}
 .wa{width:40px;height:40px;font-size:19px;opacity:.95}
 .ofs{font-size:13px;padding:2px 7px;top:5px;left:5px}
-.mfc{border:1.5px solid #E7C66B;background:#FFF9E8}.mfd{font-size:28px;font-weight:800;color:#2E7D32;margin:2px 0}.mfb{height:10px;border-radius:5px;background:#EDE3C4;overflow:hidden;margin:6px 0 4px}.mfb i{display:block;height:100%;background:#C77C02}.mfr{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.opc.dis{opacity:.5;cursor:not-allowed}
+.mfc{border:1.5px solid var(--bd,#E3E8EF)}.mfh{display:flex;align-items:center;gap:8px;font-size:16px}.mfh svg{width:22px;height:22px;color:#1E4FD8}.mfv{background:#FFF3D6;color:#8A4B00;border-radius:10px;padding:8px 10px;margin-top:10px;font-size:13.5px;font-weight:600}
+.crb{display:flex;align-items:center;gap:10px;width:100%;border:0;background:#E2F5EA;color:#0B5A2B;border-radius:12px;padding:10px 14px;margin:0 0 10px;font:inherit;cursor:pointer;text-align:left}.cri svg{width:24px;height:24px;display:block}.crt{flex:1;display:flex;flex-direction:column;font-size:13px;line-height:1.25}.crt b{font-size:17px}.crc{font-size:22px}
+.crx{opacity:1!important;border:1.5px solid #E8A500!important;background:#FFF8E6!important;cursor:default}.crx small{display:block}.crz{display:inline-block;margin-top:8px;border:1.5px solid #25D366;color:#128C4A;border-radius:10px;padding:7px 12px;font-weight:700;text-decoration:none}
+.mfd{font-size:28px;font-weight:800;color:#2E7D32;margin:2px 0}.mfb{height:10px;border-radius:5px;background:#EEF1F5;overflow:hidden;margin:6px 0 4px}.mfb i{display:block;height:100%;background:#1E4FD8}.mfr{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.opc.dis{opacity:.5;cursor:not-allowed}
 </style></head><body>
 <header class="top"><img id="hl" src="logo.png" alt="" onerror="this.style.display='none'"><div class="sp" id="sp" onclick="ficha()"><b></b><small id="sub"></small></div><button class="b s" id="ins" hidden style="padding:6px 10px;font-size:13px" onclick="ip.prompt()">Instalar app</button><button class="b rd" id="lo" hidden onclick="sb.auth.signOut().then(()=>location.reload())">Sair</button><button class="acc" id="acc" hidden onclick="go('eu')" aria-label="Minha conta"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg><i hidden></i></button></header><div id="fic" class="fic" hidden></div>
 <main id="v"></main>
@@ -580,7 +583,7 @@ function denovoHtml(){
 vLoja=function(){
   const n=count();
   const dl=depList();
-  return `${horBarra()}
+  return `${horBarra()}${MF?`<button class="crb" onclick="go('eu')"><span class="cri">${ICC}</span><span class="crt">Crédito disponível<b>${R(MF.disp)}</b></span><span class="crc">›</span></button>`:''}
   ${(()=>{const nof=S.products.filter(ofe).length,njc=CUST?denovo().length:0;if(dl.length<2&&!nof&&njc<2)return '';
     return `<div class="deps" role="tablist" aria-label="Departamentos"><button class="${dep?'':'on'}" onclick="depVai('')"><span>🛒</span>Tudo</button>${nof?`<button class="${dep=='__of'?'on':''} dof" onclick="depVai('__of')"><span>🔥</span>Ofertas (${nof})</button>`:''}${njc>1?`<button class="${dep=='__jc'?'on':''}" onclick="depVai('__jc')"><span>🔁</span>Já comprei</button>`:''}${dl.length>1?dl.map(([d,k])=>`<button class="${dep==d?'on':''}" onclick="depVai('${esc(d).replace(/'/g,"\\'")}')" title="${k} produtos"><span>${dIco(d)}</span>${esc(d.charAt(0)+d.slice(1).toLowerCase())}</button>`).join(''):''}</div>`})()}
   <div class="srch"><input placeholder="Buscar produto, marca ou código de barras" value="${esc(q)}" onkeydown="if(event.key=='Enter')scanAdd()" oninput="q=this.value;lim=60;$('#pl').innerHTML=listHtml();const d=document.querySelector('.ofx');if(d)d.hidden=!!q">
@@ -631,8 +634,17 @@ async function entrar(){
 }
 let MF=null;
 async function loadMF(){if(!sb||!user||!CUST){MF=null;return}try{const {data}=await sb.rpc('meu_fiado');MF=data&&data.app?data:null}catch(e){MF=null}}
-function mfCard(){if(!MF)return '';const lim=+MF.limite||0,us=Math.max(0,lim-(+MF.disp||0)),pc=lim?Math.min(100,Math.round(us/lim*100)):0;
-  return `<div class="card mfc"><b>📒 Seu crédito na loja (fiado)</b><p class="mu" style="margin:6px 0 0">Disponível para comprar</p><div class="mfd">${R(MF.disp)}</div><div class="mfb"><i style="width:${pc}%"></i></div><div class="mfr mu"><span>Em aberto ${R(MF.aberto)}${+MF.reservado?' + '+R(MF.reservado)+' em pedido':''}</span><span>Limite ${R(lim)}</span></div>${MF.dia?`<p class="mu" style="margin:6px 0 0">Pagamento todo dia ${esc(MF.dia)}</p>`:''}<p class="mu" style="margin:6px 0 0">Vale aqui no app e na loja.</p></div>`}
+const ICC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6.5 15h4"/></svg>';
+function mfVence(){if(!MF||!MF.dia||!(+MF.aberto>0))return '';const h=new Date();h.setHours(0,0,0,0);let v=new Date(h.getFullYear(),h.getMonth(),+MF.dia);if(v<h)v=new Date(h.getFullYear(),h.getMonth()+1,+MF.dia);const d=Math.round((v-h)/864e5);return d==0?'Pagamento hoje (dia '+MF.dia+')':'Pagamento dia '+MF.dia+' · falta'+(d>1?'m ':' ')+d+' dia'+(d>1?'s':'')}
+function mfCard(){if(!MF)return '';const lim=+MF.limite||0,us=Math.max(0,lim-(+MF.disp||0)),pc=lim?Math.min(100,Math.round(us/lim*100)):0,vc=mfVence();
+  return `<div class="card mfc"><div class="mfh">${ICC}<b>Meu limite de crédito</b></div><p class="mu" style="margin:8px 0 0">Disponível para comprar</p><div class="mfd">${R(MF.disp)}</div><div class="mfb"><i style="width:${pc}%"></i></div><div class="mfr mu"><span>Usado ${R(MF.aberto)}${+MF.reservado?' + '+R(MF.reservado)+' em pedido':''}</span><span>Limite ${R(lim)}</span></div>${vc?`<div class="mfv">${vc}</div>`:''}${+MF.aberto>0.004?`<button class="b w" id="mfpx" style="margin-top:10px" onclick="mfPagar()">Pagar agora no Pix · ${R(MF.aberto)}</button><p class="mu" id="mfpm" style="margin:6px 0 0;text-align:center"></p>`:''}<p class="mu" style="margin:8px 0 0">Vale aqui no app e na loja.</p></div>`}
+async function mfPagar(){const b=$('#mfpx'),m=$('#mfpm');if(!b||b.disabled)return;b.disabled=true;b.textContent='Gerando o Pix…';m.textContent='Leva até 1 minuto. Não feche esta tela.';
+  try{await sb.rpc('pix_pedir');const t0=Date.now();
+    while(Date.now()-t0<150000){await new Promise(r=>setTimeout(r,4000));const {data}=await sb.rpc('meu_pix');
+      if(data&&data.st=='pronto'&&data.pg){location.href=data.pg;return}
+      if(data&&data.st=='erro')throw new Error(data.msg||'A loja não conseguiu gerar o Pix agora.')}
+    throw new Error('A loja não respondeu. O computador da loja pode estar desligado. Tente mais tarde ou fale com a loja.')}
+  catch(e){b.disabled=false;b.textContent='Tentar de novo';m.textContent=String(e.message||e).replace(/^.*?:\s*(?=[A-ZÁÉ])/,'')}}
 async function loadMe(){
   const {data}=await sb.from('clients').select('data').eq('id',user.id).maybeSingle();
   me=data?data.data:null;
@@ -807,7 +819,7 @@ async function init(){
   const ipr=await ipRetorno();
   if(!ipr&&needInstall())showGate();
   await loadCfg();applyEmp();if(tel()){$('#wa').href='https://wa.me/'+waNum(tel());$('#wa').hidden=false}
-  render();await loadProducts();if(user)await loadMe();if(user&&me)loadMF().then(()=>{if(tab=='eu'||tab=='cart')render()});if(user&&me)loadMeus().then(()=>{if(tab=='loja')render()});
+  render();await loadProducts();if(user)await loadMe();if(user&&me)loadMF().then(()=>{if(tab=='eu'||tab=='cart'||tab=='loja')render()});if(user&&me)loadMeus().then(()=>{if(tab=='loja')render()});
   // o cliente pode olhar os produtos e montar o carrinho antes do cadastro; o cadastro é pedido ao enviar o pedido
   if(ipr&&user&&!bloqueado()){tab='meus'}
   if(gret){if(!me){tab='eu';render();return toastMsg('Entrou com o Google. Complete o cadastro (uma vez só).')}
@@ -1928,7 +1940,7 @@ function pedPayOpts(){
     ...(EMP.ipApp?[['OnlineIP','🟢',EMP.mpApp?'Pagar agora com InfinitePay':'Pagar agora pelo app','Pix ou cartão até 12x']]:[]),
     ...(EMP.pix?[['Pix','💠','Pix','O código aparece depois de enviar']]:[]),
     ['Dinheiro','💵','Dinheiro na entrega','Pergunta se precisa de troco'],['Cartão','💳','Cartão na entrega','Levamos a maquininha'],
-    ...(MF?[['Fiado','📒','Na minha conta (fiado)',mfOk()?'Disponível '+R(MF.disp)+(MF.dia?' · paga dia '+MF.dia:''):'Compra maior que o seu disponível ('+R(MF.disp)+')']]:[])];
+    ...(MF?[['Fiado','🏷️','Crédito da loja',mfOk()?'Disponível '+R(MF.disp)+' · depois deste pedido sobra '+R((+MF.disp||0)-totalFinal()):'Faltam '+R(totalFinal()-(+MF.disp||0))+' de limite de crédito para este pedido']]:[])];
 }
 function vPedido(){
   const st=horSt(EMP.hor),fechado=!st.aberto,l=pedSteps(),i=Math.max(0,l.indexOf(PED.p));if(l.indexOf(PED.p)<0)PED.p=0;
@@ -1959,7 +1971,7 @@ function vPedido(){
     }
   }else if(PED.p==3){
     const o=pedPayOpts();if(!o.some(x=>x[0]==co.pay)||(co.pay=='Fiado'&&!mfOk()))co.pay=o[0][0];
-    h=`<div class="pbig">Como você vai pagar?</div>`+o.map(([v,ic,t,d])=>v=='Fiado'&&!mfOk()?`<button class="opc dis" disabled aria-disabled="true"><span class="ic">${ic}</span><span><b>${t}</b><small>${d}</small></span></button>`:`<button class="opc ${co.pay==v?'sel':''}" onclick="co.pay='${v}';${v=='Dinheiro'?'render()':'pedProx(true)'}"><span class="ic">${ic}</span><span><b>${t}</b><small>${d}</small></span></button>`).join('')
+    h=`<div class="pbig">Como você vai pagar?</div>`+o.map(([v,ic,t,d])=>v=='Fiado'&&!mfOk()?`<div class="opc dis crx"><span class="ic">${ic}</span><span><b>${t}</b><small>${d}</small><small class="mu">Tire alguns itens, escolha outra forma ou fale com a loja.</small>${tel()?`<a class="crz" target="_blank" rel="noopener" href="https://wa.me/${waNum(tel())}?text=${encodeURIComponent('Olá! Quero fazer um pedido de '+R(totalFinal())+' no crédito da loja, mas passa do meu limite. Podemos combinar?')}">Falar com a loja</a>`:''}</span></div>`:`<button class="opc ${co.pay==v?'sel':''}" onclick="co.pay='${v}';${v=='Dinheiro'?'render()':'pedProx(true)'}"><span class="ic">${ic}</span><span><b>${t}</b><small>${d}</small></span></button>`).join('')
       +(co.pay=='Dinheiro'?`<div class="card"><b>Precisa de troco?</b><div class="trc"><button class="opc" onclick="pedTroco(0)"><b>Não preciso</b></button>${[10,20,50,100,200].filter(v=>v>totalFinal()).slice(0,2).map(v=>`<button class="opc" onclick="pedTroco(${v})"><b>Troco para ${R(v)}</b></button>`).join('')}</div><p class="mu" style="margin:8px 0 4px">Outro valor:</p><input type="number" inputmode="decimal" min="0" step="0.01" placeholder="Troco para quanto? (opcional)" value="${esc(co.cash)}" oninput="co.cash=this.value;trocoTxt()"><p id="tr" class="mu"></p><button class="b w" onclick="pedProx(true)">Continuar</button></div>`:'');
     if(co.pay=='Dinheiro')setTimeout(trocoTxt,0);
   }else{
