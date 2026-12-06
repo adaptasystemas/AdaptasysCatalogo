@@ -205,6 +205,11 @@ body.cust .pcard .b.w,.pcard .b.w{padding:6px 10px;min-height:36px;font-size:15p
 .crb{display:flex;align-items:center;gap:10px;width:100%;border:0;background:#E2F5EA;color:#0B5A2B;border-radius:12px;padding:10px 14px;margin:0 0 10px;font:inherit;cursor:pointer;text-align:left}.cri svg{width:24px;height:24px;display:block}.crt{flex:1;display:flex;flex-direction:column;font-size:13px;line-height:1.25}.crt b{font-size:17px}.crc{font-size:22px}
 .crx{opacity:1!important;border:1.5px solid #E8A500!important;background:#FFF8E6!important;cursor:default}.crx small{display:block}.crz{display:inline-block;margin-top:8px;border:1.5px solid #25D366;color:#128C4A;border-radius:10px;padding:7px 12px;font-weight:700;text-decoration:none}
 .mfd{font-size:28px;font-weight:800;color:#2E7D32;margin:2px 0}.mfb{height:10px;border-radius:5px;background:#EEF1F5;overflow:hidden;margin:6px 0 4px}.mfb i{display:block;height:100%;background:#1E4FD8}.mfr{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.opc.dis{opacity:.5;cursor:not-allowed}
+
+.corr{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px}
+.corb{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--bd,#d0d5dd);background:transparent;color:inherit;border-radius:99px;padding:4px 10px;font-size:12.5px;cursor:pointer}
+.corb i{width:13px;height:13px;border-radius:50%;border:1px solid #8886;display:inline-block}
+.corb.on{border:2px solid #185FA5;padding:3px 9px;font-weight:700}
 </style></head><body>
 <header class="top"><img id="hl" src="logo.png" alt="" onerror="this.style.display='none'"><div class="sp" id="sp" onclick="ficha()"><b></b><small id="sub"></small></div><button class="b s" id="ins" hidden style="padding:6px 10px;font-size:13px" onclick="ip.prompt()">Instalar app</button><button class="b rd" id="lo" hidden onclick="sb.auth.signOut().then(()=>location.reload())">Sair</button><button class="acc" id="acc" hidden onclick="go('eu')" aria-label="Minha conta"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg><i hidden></i></button></header><div id="fic" class="fic" hidden></div>
 <main id="v"></main>
@@ -294,7 +299,8 @@ const R=n=>Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 let tab='loja',q='',editP=null,editC=null,co={cid:'',addr:'',loc:null,pay:'Dinheiro',cash:'',obs:'',ref:''};
-const items=()=>Object.entries(S.cart).map(([id,qt])=>({p:S.products.find(x=>x.id==id),qt})).filter(x=>x.p&&x.qt>0);
+/* carrinho: chave = id do produto, ou id@@Cor quando o produto tem cores (o estoque é um só) */
+const items=()=>Object.entries(S.cart).map(([k,qt])=>{const [id,cor]=k.split('@@'),p0=S.products.find(x=>x.id==id);return {p:p0&&cor?{...p0,n:p0.n+' - '+cor}:p0,k,cor,qt}}).filter(x=>x.p&&x.qt>0);
 const total=()=>items().reduce((s,x)=>s+x.p.p*x.qt,0);
 const count=()=>items().reduce((s,x)=>s+x.qt,0);
 const go=t=>{if(CUST&&bloqueado()&&t=='meus'){if(t!=tab)toastMsg('Faça seu cadastro (uma vez só) para acompanhar seus pedidos.');t='eu'}tab=t;render();if(CUST&&t=='loja'&&sb)loadProducts().then(()=>{const e=$('#pl');if(tab=='loja'&&e)e.innerHTML=listHtml()})};
@@ -370,7 +376,7 @@ function vCart(){
   const it=items();
   if(!it.length)return '<div class="card"><h2>Carrinho vazio</h2><p class="mu">Escolha produtos na aba Loja.</p><button class="b" onclick="go(\'loja\')">Ir para a loja</button></div>';
   return `<h2>Carrinho</h2>${it.map(x=>`<div class="card row"><div class="it">${th(x.p)}<b>${esc(x.p.n)}</b><div class="mu">${R(x.p.p)} × ${x.qt} = ${R(x.p.p*x.qt)}</div></div>
-  <div class="q"><button onclick="add('${x.p.id}',-1)">−</button><b>${x.qt}</b><button onclick="add('${x.p.id}',1)">+</button></div></div>`).join('')}
+  <div class="q"><button onclick="add('${x.k}',-1)">−</button><b>${x.qt}</b><button onclick="add('${x.k}',1)">+</button></div></div>`).join('')}
   <div class="card"><h2>Entrega e pagamento</h2>
   <label>Cliente</label><select onchange="pick(this.value)"><option value="">Selecione...</option>${S.clients.map(c=>`<option value="${c.id}" ${co.cid==c.id?'selected':''}>${esc(c.n)}</option>`).join('')}</select>
   ${S.clients.length?'':'<p class="mu">Nenhum cliente. <a href="#" onclick="go(\'cli\');return false">Cadastrar cliente</a></p>'}
@@ -476,7 +482,7 @@ const rid=()=>crypto.randomUUID?crypto.randomUUID():uid()+uid()+uid()+uid()+uid(
 async function loadProducts(){
   if(!sb)return;
   const {data,error}=await sb.from('products').select('data');
-  if(!error&&data){S.products=data.map(r=>r.data).filter(p=>p&&!p.ina);loc()}
+  if(!error&&data){S.products=data.map(r=>r.data).filter(p=>p&&!p.ina&&!p.ocat);loc()}
 }
 const _vc=vCart;
 vCart=function(){
@@ -560,12 +566,19 @@ const hojeBR=()=>new Date(Date.now()-3*36e5).toISOString().slice(0,10);
 const ofe=p=>{const d=+p.pDe||0;if(!(d>p.p)||soldOut(p))return 0;if(p.ofAte&&String(p.ofAte).slice(0,10)<hojeBR())return 0;return Math.max(1,Math.round((1-p.p/d)*100))};
 const nomeBonito=n=>String(n||'').trim().split(/(\s+)/).map(w=>{if(!w.trim())return w;const l=w.toLowerCase();if(/\d/.test(w))return l.replace(/(\d)l\b/g,'$1L');if(['de','da','do','das','dos','com','e','para','em','por','sem','c/'].includes(l))return l;if(w.length<=2)return w.toUpperCase();return l.charAt(0).toUpperCase()+l.slice(1)}).join('').replace(/^./,c=>c.toUpperCase());
 const semFoto=p=>`<span class="pini">${esc((nomeBonito(p.n).match(/[A-Za-zÀ-ú]/)||['?'])[0].toUpperCase())}<small>sem foto</small></span>`;
-function pcardHtml(p){return `<div class="pcard${soldOut(p)?' off':''}"><div class="pimg">${soldOut(p)?'<span class="sold">Indisponível</span>':ofe(p)?`<span class="ofs">−${ofe(p)}%</span>`:''}${p.img?`<img alt="" src="${p.img}">`:semFoto(p)}</div><div class="pname">${esc(nomeBonito(p.n))}</div>${p.parcN?`<div class="mu" style="font-size:11.5px;font-weight:700">🤝 ${esc(p.parcN)}</div>`:''}${p.marca?`<div class="mu" style="font-size:12.5px;font-weight:600">${esc(p.marca)}</div>`:''}${p.cod?`<div class="mu" style="font-size:12px">(Código ${esc(p.cod)})</div>`:''}<div class="prow"><div class="pprice${ofe(p)?' pof':''}">${R(p.p)}<span class="mu" style="font:13px sans-serif"> / ${esc(p.u)}</span></div>${ofe(p)?`<div class="pde">${R(p.pDe)}</div>`:''}</div>${lowTag(p)}${qtyBtn(p)}</div>`}
+function pcardHtml(p){return `<div class="pcard${soldOut(p)?' off':''}"><div class="pimg">${soldOut(p)?'<span class="sold">Indisponível</span>':ofe(p)?`<span class="ofs">−${ofe(p)}%</span>`:''}${p.img?`<img alt="" src="${p.img}">`:semFoto(p)}</div><div class="pname">${esc(nomeBonito(p.n))}</div>${p.parcN?`<div class="mu" style="font-size:11.5px;font-weight:700">🤝 ${esc(p.parcN)}</div>`:''}${p.marca?`<div class="mu" style="font-size:12.5px;font-weight:600">${esc(p.marca)}</div>`:''}${p.cod?`<div class="mu" style="font-size:12px">(Código ${esc(p.cod)})</div>`:''}<div class="prow"><div class="pprice${ofe(p)?' pof':''}">${R(p.p)}<span class="mu" style="font:13px sans-serif"> / ${esc(p.u)}</span></div>${ofe(p)?`<div class="pde">${R(p.pDe)}</div>`:''}</div>${lowTag(p)}${corChips(p)}${qtyBtn(p)}</div>`}
 function ofertasHtml(){if(q||dep||cat)return '';const l=S.products.filter(ofe).sort((a,b)=>ofe(b)-ofe(a)).slice(0,10);if(l.length<2)return '';
   return `<div class="ofx"><div class="ofh"><h3>🔥 Ofertas</h3>${l.length>1?'<span>arraste →</span>':''}</div><div class="ofr">${l.map(pcardHtml).join('')}</div></div>`}
 const depVai=d=>{dep=dep==d?'':d;cat='';lim=60;render()};
 const catList=()=>{const m={};S.products.forEach(p=>{if(dep&&depOf(p)!=dep)return;const c=(p.c||'SEM CATEGORIA').toUpperCase();m[c]=(m[c]||0)+1});return Object.entries(m).sort((a,b)=>a[0].localeCompare(b[0],'pt-BR'))};
-const qtyBtn=p=>soldOut(p)?'<button class="b w" disabled>Indisponível</button>':S.cart[p.id]?`<div class="q" style="justify-content:center"><button onclick="add('${p.id}',-1)" aria-label="Menos">−</button><b>${S.cart[p.id]}</b><button onclick="add('${p.id}',1)" aria-label="Mais">+</button></div>`:`<button class="b w" onclick="add('${p.id}',1)">Adicionar</button>`;
+const CORSEL={},COR_HEX={branco:'#fff',preto:'#222',azul:'#2a6fd6',vermelho:'#d62828',verde:'#2fa84f',amarelo:'#f5d130',cinza:'#9aa0a6',rosa:'#f48fb1',laranja:'#f28c28',marrom:'#7a4a21',roxo:'#7b4bb7',bege:'#d9c3a0',dourado:'#c9a227',prata:'#c0c4c8',transparente:'#e8f1f8',incolor:'#e8f1f8'};
+const corHex=n=>COR_HEX[String(n).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()]||'#cfd4da';
+const corSel=p=>{const l=p.cores||[];if(!l.length)return '';return l.some(x=>x.n==CORSEL[p.id])?CORSEL[p.id]:l[0].n};
+const corKey=p=>{const c=corSel(p);return c?p.id+'@@'+c:p.id};
+const corNoCarrinho=p=>(p.cores||[]).reduce((a,c)=>a+(S.cart[p.id+'@@'+c.n]||0),0);
+function corPick(id,i){const p=S.products.find(x=>x.id==id);if(!p||!p.cores||!p.cores[i])return;CORSEL[id]=p.cores[i].n;const y=scrollY;render();scrollTo(0,y)}
+const corChips=p=>(p.cores&&p.cores.length)?`<div class="corr" role="radiogroup" aria-label="Cor">${p.cores.map((c,i)=>`<button type="button" role="radio" aria-checked="${corSel(p)==c.n}" class="corb${corSel(p)==c.n?' on':''}" onclick="corPick('${p.id}',${i})"><i style="background:${corHex(c.n)}"></i>${esc(c.n)}${S.cart[p.id+'@@'+c.n]?` <b>${S.cart[p.id+'@@'+c.n]}</b>`:''}</button>`).join('')}</div>`:'';
+const qtyBtn=p=>{if(soldOut(p))return '<button class="b w" disabled>Indisponível</button>';const k=corKey(p);return S.cart[k]?`<div class="q" style="justify-content:center"><button onclick="add('${k}',-1)" aria-label="Menos">−</button><b>${S.cart[k]}</b><button onclick="add('${k}',1)" aria-label="Mais">+</button></div>`:`<button class="b w" onclick="add('${k}',1)">Adicionar${corSel(p)?' · '+esc(corSel(p)):''}</button>`};
 listHtml=function(){
   const t=q.toLowerCase(),jc=dep=='__jc'?denovo().map(p=>p.id):null,l=S.products.filter(p=>(!dep||(dep=='__of'?ofe(p):dep=='__jc'?jc.includes(p.id):depOf(p)==dep))&&(!cat||(p.c||'SEM CATEGORIA').toUpperCase()==cat)&&(p.n+' '+(p.marca||'')+' '+(p.cod||'')+' '+(p.bar||'')).toLowerCase().includes(t));
   l.sort((a,b)=>(soldOut(a)-soldOut(b))||(ord=='az'?a.n.localeCompare(b.n,'pt-BR'):ord=='za'?b.n.localeCompare(a.n,'pt-BR'):ord=='lo'?a.p-b.p:b.p-a.p));
@@ -593,11 +606,11 @@ vLoja=function(){
   
   ${n?`<button class="b cb" onclick="go('cart')">🛒 Ver carrinho · ${n} ${n>1?'itens':'item'} · ${R(total())}</button>`:''}`;
 };
-add=function(id,d){
-  const pr=S.products.find(x=>x.id==id),stk=pr?stockOf(pr):null,cur=S.cart[id]||0;
+add=function(k,d){
+  const id=String(k).split('@@')[0],pr=S.products.find(x=>x.id==id),stk=pr?stockOf(pr):null,cur=Object.entries(S.cart).filter(([kk])=>kk.split('@@')[0]==id).reduce((a,[,v])=>a+v,0);
   if(d>0&&pr&&soldOut(pr)){toastMsg('Produto indisponível.');return}
   if(d>0&&stk!==null&&cur+d>stk){toastMsg('Só temos '+stk+' em estoque.');return}
-  S.cart[id]=Math.max(0,cur+d);if(!S.cart[id])delete S.cart[id];
+  S.cart[k]=Math.max(0,(S.cart[k]||0)+d);if(!S.cart[k])delete S.cart[k];
   save();const y=scrollY;render();scrollTo(0,y);
 };
 
@@ -1542,7 +1555,7 @@ function repetir(id){
     if(!p||soldOut(p)){falt.push(i.n);return}
     const stk=stockOf(p);let q=i.q;
     if(stk!==null&&q>stk){q=stk;ajust.push(p.n)}
-    novo[p.id]=(novo[p.id]||0)+q;
+    {const cr=(p.cores||[]).find(c=>i.n==p.n+' - '+c.n),kk=cr?p.id+'@@'+cr.n:p.id;novo[kk]=(novo[kk]||0)+q}
   });
   if(!Object.keys(novo).length)return alert('Nenhum item deste pedido está disponível agora.');
   S.cart=novo;co.ent=o.ent||'entrega';co.bai=o.bairro==='Outros bairros'?'__outro':(o.bairro||'');
@@ -1949,7 +1962,7 @@ function vPedido(){
   const aviso=fechado?horBarra()+`<div class="card horfe">${esc(horMsg(st))}</div>`:'';
   let h='';
   if(PED.p==0){
-    h=`<div class="pbig">Seu pedido</div>`+items().map(x=>`<div class="card row"><div class="it">${th(x.p)}<b>${esc(x.p.n)}</b><div class="mu">${R(x.p.p)} × ${x.qt} = ${R(x.p.p*x.qt)}</div></div><div class="pq"><button onclick="add('${x.p.id}',-1)" aria-label="Menos">−</button><b>${x.qt}</b><button onclick="add('${x.p.id}',1)" aria-label="Mais">+</button></div></div>`).join('')
+    h=`<div class="pbig">Seu pedido</div>`+items().map(x=>`<div class="card row"><div class="it">${th(x.p)}<b>${esc(x.p.n)}</b><div class="mu">${R(x.p.p)} × ${x.qt} = ${R(x.p.p*x.qt)}</div></div><div class="pq"><button onclick="add('${x.k}',-1)" aria-label="Menos">−</button><b>${x.qt}</b><button onclick="add('${x.k}',1)" aria-label="Mais">+</button></div></div>`).join('')
       +`<div class="row" style="margin:10px 2px;font-size:18px"><span>Total dos produtos</span><b>${R(total())}</b></div><button class="b w" onclick="pedCont()">Continuar</button><button class="b s w" style="margin-top:8px" onclick="go('loja')">+ Adicionar mais produtos</button>`;
   }else if(PED.p==1){
     h=`<div class="pbig">Como você quer receber?</div>
