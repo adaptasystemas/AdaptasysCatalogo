@@ -1,0 +1,11 @@
+/ /se7emix/ 302
+/index.html /se7emix/ 302
+/admin.html /se7emix/admin.html 302
+/admin /se7emix/admin.html 302
+/entregador /se7emix/entregador 302
+/entregador.html /se7emix/entregador.html 302
+/entregador/* /se7emix/entregador/:splat 302
+/parceiro /se7emix/parceiro 302
+/parceiro/* /se7emix/parceiro/:splat 302
+/pix.html /se7emix/pix.html 302
+/pix /se7emix/pix.html 302
