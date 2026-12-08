@@ -479,11 +479,25 @@ try{me=JSON.parse(localStorage.getItem('mkme')||'null')}catch(e){}
 S.mine=S.mine||[];
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;try{localStorage.removeItem('mkInst')}catch(x){}$('#ins').hidden=false});
 const rid=()=>crypto.randomUUID?crypto.randomUUID():uid()+uid()+uid()+uid()+uid()+uid();
+/* o banco entrega no máximo 1000 linhas por vez: lê em fatias. A 1ª carga (e a cada 10 min) traz tudo; as outras só o que mudou. */
+let PMAP=new Map(),PCUR='',PFULL=0,PBUSY=false;
 async function loadProducts(){
-  if(!sb)return;
-  const {data,error}=await sb.from('products').select('data');
-  if(!error&&data){S.products=data.map(r=>r.data).filter(p=>p&&!p.ina&&!p.ocat);loc()}
+  if(!sb||PBUSY)return;PBUSY=true;
+  try{
+    const full=!PCUR||Date.now()-PFULL>6e5;let rows=[],i=0;
+    for(;;){
+      let q=sb.from('products').select('id,data,updated_at').order(full?'id':'updated_at').range(i,i+999);
+      if(!full)q=q.gt('updated_at',PCUR);
+      const r=await q;if(r.error)return;rows=rows.concat(r.data||[]);
+      if(!r.data||r.data.length<1000||rows.length>200000)break;i+=1000;
+    }
+    if(full){PMAP=new Map();PFULL=Date.now()}
+    for(const r of rows){if(r.data)PMAP.set(r.id,r.data);if(r.updated_at&&r.updated_at>PCUR)PCUR=r.updated_at}
+    S.products=[...PMAP.values()].filter(p=>p&&!p.ina&&!p.ocat&&(+p.p>0||p.livre));loc();
+  }finally{PBUSY=false}
 }
+/* busca sem acento e por palavras soltas ("leite ninho" acha "Ninho Leite Integral") */
+const kOk=(p,t)=>{if(!t)return true;const k=p._k||(p._k=norm(p.n+' '+(p.marca||'')+' '+(p.c||'')+' '+(p.cod||'')+' '+(p.bar||'')+' '+(p.bars||[]).join(' ')));return norm(t).split(' ').every(w=>k.includes(w))};
 const _vc=vCart;
 vCart=function(){
   if(!CUST)return _vc();
@@ -580,7 +594,7 @@ function corPick(id,i){const p=S.products.find(x=>x.id==id);if(!p||!p.cores||!p.
 const corChips=p=>(p.cores&&p.cores.length)?`<div class="corr" role="radiogroup" aria-label="Cor">${p.cores.map((c,i)=>`<button type="button" role="radio" aria-checked="${corSel(p)==c.n}" class="corb${corSel(p)==c.n?' on':''}" onclick="corPick('${p.id}',${i})"><i style="background:${corHex(c.n)}"></i>${esc(c.n)}${S.cart[p.id+'@@'+c.n]?` <b>${S.cart[p.id+'@@'+c.n]}</b>`:''}</button>`).join('')}</div>`:'';
 const qtyBtn=p=>{if(soldOut(p))return '<button class="b w" disabled>Indisponível</button>';const k=corKey(p);return S.cart[k]?`<div class="q" style="justify-content:center"><button onclick="add('${k}',-1)" aria-label="Menos">−</button><b>${S.cart[k]}</b><button onclick="add('${k}',1)" aria-label="Mais">+</button></div>`:`<button class="b w" onclick="add('${k}',1)">Adicionar${corSel(p)?' · '+esc(corSel(p)):''}</button>`};
 listHtml=function(){
-  const t=q.toLowerCase(),jc=dep=='__jc'?denovo().map(p=>p.id):null,l=S.products.filter(p=>(!dep||(dep=='__of'?ofe(p):dep=='__jc'?jc.includes(p.id):depOf(p)==dep))&&(!cat||(p.c||'SEM CATEGORIA').toUpperCase()==cat)&&(p.n+' '+(p.marca||'')+' '+(p.cod||'')+' '+(p.bar||'')).toLowerCase().includes(t));
+  const t=q.toLowerCase(),jc=dep=='__jc'?denovo().map(p=>p.id):null,l=S.products.filter(p=>(!dep||(dep=='__of'?ofe(p):dep=='__jc'?jc.includes(p.id):depOf(p)==dep))&&(!cat||(p.c||'SEM CATEGORIA').toUpperCase()==cat)&&kOk(p,t));
   l.sort((a,b)=>(soldOut(a)-soldOut(b))||(ord=='az'?a.n.localeCompare(b.n,'pt-BR'):ord=='za'?b.n.localeCompare(a.n,'pt-BR'):ord=='lo'?a.p-b.p:b.p-a.p));
   if(!l.length)return '<p class="mu">Nenhum produto encontrado.</p>';
   return '<div class="pg">'+l.slice(0,lim).map(pcardHtml).join('')+'</div>'+(l.length>lim?`<button class="b s w" onclick="lim+=60;$('#pl').innerHTML=listHtml()">Mostrar mais (${l.length-lim})</button>`:'');
