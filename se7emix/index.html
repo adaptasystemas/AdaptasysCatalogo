@@ -596,7 +596,7 @@ function corPick(id,i){const p=S.products.find(x=>x.id==id);if(!p||!p.cores||!p.
 const corChips=p=>(p.cores&&p.cores.length)?`<div class="corr" role="radiogroup" aria-label="Cor">${p.cores.map((c,i)=>`<button type="button" role="radio" aria-checked="${corSel(p)==c.n}" class="corb${corSel(p)==c.n?' on':''}" onclick="corPick('${p.id}',${i})"><i style="background:${corHex(c.n)}"></i>${esc(c.n)}${S.cart[p.id+'@@'+c.n]?` <b>${S.cart[p.id+'@@'+c.n]}</b>`:''}</button>`).join('')}</div>`:'';
 const qtyBtn=p=>{if(soldOut(p))return '<button class="b w" disabled>Indisponível</button>';const k=corKey(p);return S.cart[k]?`<div class="q" style="justify-content:center"><button onclick="add('${k}',-1)" aria-label="Menos">−</button><b>${S.cart[k]}</b><button onclick="add('${k}',1)" aria-label="Mais">+</button></div>`:`<button class="b w" onclick="add('${k}',1)">Adicionar${corSel(p)?' · '+esc(corSel(p)):''}</button>`};
 listHtml=function(){
-  const t=q.toLowerCase(),jc=dep=='__jc'?denovo().map(p=>p.id):null,l=S.products.filter(p=>(!dep||(dep=='__of'?ofe(p):dep=='__jc'?jc.includes(p.id):depOf(p)==dep))&&(!cat||(p.c||'SEM CATEGORIA').toUpperCase()==cat)&&kOk(p,t));
+  const t=q.toLowerCase(),jc=dep=='__jc'?denovo().map(p=>p.id):null,l=S.products.filter(p=>(!dep||(dep=='__of'?ofe(p):dep=='__jc'?jc.includes(p.id):depOf(p)==dep))&&(!cat||(p.c||'SEM CATEGORIA').toUpperCase()==cat)&&kOk(p,t)&&!(EMP.catEsg&&soldOut(p)));
   l.sort((a,b)=>(soldOut(a)-soldOut(b))||(ord=='az'?a.n.localeCompare(b.n,'pt-BR'):ord=='za'?b.n.localeCompare(a.n,'pt-BR'):ord=='lo'?a.p-b.p:b.p-a.p));
   if(!l.length)return '<p class="mu">Nenhum produto encontrado.</p>';
   return '<div class="pg">'+l.slice(0,lim).map(pcardHtml).join('')+'</div>'+(l.length>lim?`<button class="b s w" onclick="lim+=60;$('#pl').innerHTML=listHtml()">Mostrar mais (${l.length-lim})</button>`:'');
@@ -1537,7 +1537,7 @@ function copyLink(){
 }
 
 /* ===== ESTOQUE, CÓDIGO DE BARRAS ===== */
-const stockOf=p=>(p.est===''||p.est==null||isNaN(+p.est))?null:+p.est;
+const stockOf=p=>(!EMP.catEst||p.est===''||p.est==null||isNaN(+p.est))?null:+p.est;   // "o catálogo usa o estoque" desligado: tudo disponível
 const soldOut=p=>{const s=stockOf(p);return s!==null&&s<=0};
 const lowTag=p=>{const s=stockOf(p);return s!==null&&s>0&&s<=5?`<div class="low">Restam ${s}</div>`:''};
 function scanAdd(){
