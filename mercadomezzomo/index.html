@@ -488,12 +488,14 @@ async function loadProducts(){
     for(;;){
       let q=sb.from('products').select('id,data,updated_at').order(full?'id':'updated_at').range(i,i+999);
       if(!full)q=q.gt('updated_at',PCUR);
-      const r=await q;if(r.error)return;rows=rows.concat(r.data||[]);
+      const r=await q;if(r.error){console.warn('catálogo:',r.error.message);return}rows=rows.concat(r.data||[]);
+      if(full&&i==0&&!PMAP.size&&rows.length){rows.forEach(x=>{if(x.data)PMAP.set(x.id,x.data)});S.products=[...PMAP.values()].filter(p=>p&&!p.ina&&!p.ocat&&(+p.p>0||p.livre));if(CUST&&tab=='loja')render()}   // primeira parte já aparece
       if(!r.data||r.data.length<1000||rows.length>200000)break;i+=1000;
     }
     if(full){PMAP=new Map();PFULL=Date.now()}
     for(const r of rows){if(r.data)PMAP.set(r.id,r.data);if(r.updated_at&&r.updated_at>PCUR)PCUR=r.updated_at}
     S.products=[...PMAP.values()].filter(p=>p&&!p.ina&&!p.ocat&&(+p.p>0||p.livre));loc();
+    if(CUST&&tab=='loja'&&!document.querySelector('#v input:focus'))render();   // mostra assim que terminar de carregar
   }finally{PBUSY=false}
 }
 /* busca sem acento e por palavras soltas ("leite ninho" acha "Ninho Leite Integral") */
