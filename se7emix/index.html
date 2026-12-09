@@ -342,7 +342,7 @@ function getLoc(cb){
   tm=setTimeout(()=>{if(done)return;if(best&&best.acc<=ACEITA*2.5)return usar();stop();alert('Não deu para achar a localização com precisão. Ligue a "localização precisa" do celular, vá para perto de uma janela e tente de novo. Você também pode marcar sua casa tocando no mapa.')},MAX);
 }
 const mapUrl=l=>`https://www.google.com/maps?q=${l.lat},${l.lng}`;
-const th=p=>p.img?`<img class="ph" alt="" src="${p.img}">`:`<div class="ph">🛒</div>`;
+const th=p=>fotoImg(p,'ph')||`<div class="ph">🛒</div>`;
 let pImg;
 function pickImg(inp){
   const f=inp.files[0];if(!f)return;
@@ -480,20 +480,26 @@ S.mine=S.mine||[];
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;try{localStorage.removeItem('mkInst')}catch(x){}$('#ins').hidden=false});
 const rid=()=>crypto.randomUUID?crypto.randomUUID():uid()+uid()+uid()+uid()+uid()+uid();
 /* o banco entrega no máximo 1000 linhas por vez: lê em fatias. A 1ª carga (e a cada 10 min) traz tudo; as outras só o que mudou. */
-let PMAP=new Map(),PCUR='',PFULL=0,PBUSY=false;
+let PMAP=new Map(),PCUR='',PFULL=0,PBUSY=false,PLEVE=true;
+/* fotos: a lista vem sem foto (products_leve); a foto de cada produto é buscada quando aparece na tela */
+const FOT={},FPN=new Set();let fTm=null;
+function fotoDe(p){if(p.img)return p.img;if(!p.fo)return '';if(FOT[p.id]!==undefined)return FOT[p.id];FPN.add(p.id);clearTimeout(fTm);fTm=setTimeout(fotoBusca,40);return null}
+async function fotoBusca(){const ids=[...FPN].filter(i=>FOT[i]===undefined);FPN.clear();for(let k=0;k<ids.length;k+=30){const ch=ids.slice(k,k+30);let r;try{r=await sb.from('products').select('id,img:data->>img').in('id',ch)}catch(e){continue}if(!r||r.error)continue;
+  for(const x of r.data||[]){FOT[x.id]=x.img||'';document.querySelectorAll('img[data-fid="'+x.id+'"]').forEach(im=>{if(x.img){im.src=x.img;im.style.opacity=1}else im.remove()})}}}
+const fotoImg=(p,cls,alt)=>{const f=fotoDe(p);return f?`<img${cls?` class="${cls}"`:''} alt="${alt||''}" src="${f}">`:f===null?`<img${cls?` class="${cls}"`:''} alt="${alt||''}" data-fid="${p.id}" style="opacity:0;transition:opacity .2s" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==">`:''};
 async function loadProducts(){
   if(!sb||PBUSY)return;PBUSY=true;
   try{
     const full=!PCUR||Date.now()-PFULL>6e5;let rows=[],i=0;
     for(;;){
-      let q=sb.from('products').select('id,data,updated_at').order(full?'id':'updated_at').range(i,i+999);
+      let q=sb.from(PLEVE?'products_leve':'products').select('id,data,updated_at').order(full?'id':'updated_at').range(i,i+999);
       if(!full)q=q.gt('updated_at',PCUR);
-      const r=await q;if(r.error){console.warn('catálogo:',r.error.message);return}rows=rows.concat(r.data||[]);
+      const r=await q;if(r.error){if(PLEVE){PLEVE=false;continue}console.warn('catálogo:',r.error.message);return}   // sem a lista leve (SQL não rodado): usa a tabela completarows=rows.concat(r.data||[]);
       if(full&&i==0&&!PMAP.size&&rows.length){rows.forEach(x=>{if(x.data)PMAP.set(x.id,x.data)});S.products=[...PMAP.values()].filter(p=>p&&!p.ina&&!p.ocat&&(+p.p>0||p.livre));if(CUST&&tab=='loja')render()}   // primeira parte já aparece
       if(!r.data||r.data.length<1000||rows.length>200000)break;i+=1000;
     }
     if(full){PMAP=new Map();PFULL=Date.now()}
-    for(const r of rows){if(r.data)PMAP.set(r.id,r.data);if(r.updated_at&&r.updated_at>PCUR)PCUR=r.updated_at}
+    for(const r of rows){if(r.data){PMAP.set(r.id,r.data);delete FOT[r.id]}if(r.updated_at&&r.updated_at>PCUR)PCUR=r.updated_at}
     S.products=[...PMAP.values()].filter(p=>p&&!p.ina&&!p.ocat&&(+p.p>0||p.livre));loc();
     if(CUST&&tab=='loja'&&!document.querySelector('#v input:focus'))render();   // mostra assim que terminar de carregar
   }finally{PBUSY=false}
@@ -582,7 +588,7 @@ const hojeBR=()=>new Date(Date.now()-3*36e5).toISOString().slice(0,10);
 const ofe=p=>{const d=+p.pDe||0;if(!(d>p.p)||soldOut(p))return 0;if(p.ofAte&&String(p.ofAte).slice(0,10)<hojeBR())return 0;return Math.max(1,Math.round((1-p.p/d)*100))};
 const nomeBonito=n=>String(n||'').trim().split(/(\s+)/).map(w=>{if(!w.trim())return w;const l=w.toLowerCase();if(/\d/.test(w))return l.replace(/(\d)l\b/g,'$1L');if(['de','da','do','das','dos','com','e','para','em','por','sem','c/'].includes(l))return l;if(w.length<=2)return w.toUpperCase();return l.charAt(0).toUpperCase()+l.slice(1)}).join('').replace(/^./,c=>c.toUpperCase());
 const semFoto=p=>`<span class="pini">${esc((nomeBonito(p.n).match(/[A-Za-zÀ-ú]/)||['?'])[0].toUpperCase())}<small>sem foto</small></span>`;
-function pcardHtml(p){return `<div class="pcard${soldOut(p)?' off':''}"><div class="pimg">${soldOut(p)?'<span class="sold">Indisponível</span>':ofe(p)?`<span class="ofs">−${ofe(p)}%</span>`:''}${p.img?`<img alt="" src="${p.img}">`:semFoto(p)}</div><div class="pname">${esc(nomeBonito(p.n))}</div>${p.parcN?`<div class="mu" style="font-size:11.5px;font-weight:700">🤝 ${esc(p.parcN)}</div>`:''}${p.marca?`<div class="mu" style="font-size:12.5px;font-weight:600">${esc(p.marca)}</div>`:''}${p.cod?`<div class="mu" style="font-size:12px">(Código ${esc(p.cod)})</div>`:''}<div class="prow"><div class="pprice${ofe(p)?' pof':''}">${R(p.p)}<span class="mu" style="font:13px sans-serif"> / ${esc(p.u)}</span></div>${ofe(p)?`<div class="pde">${R(p.pDe)}</div>`:''}</div>${lowTag(p)}${corChips(p)}${qtyBtn(p)}</div>`}
+function pcardHtml(p){return `<div class="pcard${soldOut(p)?' off':''}"><div class="pimg">${soldOut(p)?'<span class="sold">Indisponível</span>':ofe(p)?`<span class="ofs">−${ofe(p)}%</span>`:''}${fotoImg(p)||semFoto(p)}</div><div class="pname">${esc(nomeBonito(p.n))}</div>${p.parcN?`<div class="mu" style="font-size:11.5px;font-weight:700">🤝 ${esc(p.parcN)}</div>`:''}${p.marca?`<div class="mu" style="font-size:12.5px;font-weight:600">${esc(p.marca)}</div>`:''}${p.cod?`<div class="mu" style="font-size:12px">(Código ${esc(p.cod)})</div>`:''}<div class="prow"><div class="pprice${ofe(p)?' pof':''}">${R(p.p)}<span class="mu" style="font:13px sans-serif"> / ${esc(p.u)}</span></div>${ofe(p)?`<div class="pde">${R(p.pDe)}</div>`:''}</div>${lowTag(p)}${corChips(p)}${qtyBtn(p)}</div>`}
 function ofertasHtml(){if(q||dep||cat)return '';const l=S.products.filter(ofe).sort((a,b)=>ofe(b)-ofe(a)).slice(0,10);if(l.length<2)return '';
   return `<div class="ofx"><div class="ofh"><h3>🔥 Ofertas</h3>${l.length>1?'<span>arraste →</span>':''}</div><div class="ofr">${l.map(pcardHtml).join('')}</div></div>`}
 const depVai=d=>{dep=dep==d?'':d;cat='';lim=60;render()};
@@ -607,7 +613,7 @@ function denovo(){
 }
 function denovoHtml(){
   if(!CUST||q||dep||cat)return '';const l=denovo();if(l.length<2)return '';
-  return `<div class="dnv"><h3>🔁 Comprar de novo</h3><div class="dnr">${l.map(p=>`<div class="pcard"><div class="pimg">${p.img?`<img alt="" src="${p.img}">`:semFoto(p)}</div><div class="pname">${esc(nomeBonito(p.n))}</div><div class="pprice">${R(p.p)}<span class="mu" style="font:13px sans-serif"> / ${esc(p.u)}</span></div>${qtyBtn(p)}</div>`).join('')}</div></div>`;
+  return `<div class="dnv"><h3>🔁 Comprar de novo</h3><div class="dnr">${l.map(p=>`<div class="pcard"><div class="pimg">${fotoImg(p)||semFoto(p)}</div><div class="pname">${esc(nomeBonito(p.n))}</div><div class="pprice">${R(p.p)}<span class="mu" style="font:13px sans-serif"> / ${esc(p.u)}</span></div>${qtyBtn(p)}</div>`).join('')}</div></div>`;
 }
 vLoja=function(){
   const n=count();
