@@ -495,12 +495,12 @@ async function loadProducts(){
       let q=sb.from(PLEVE?'products_leve':'products').select('id,data,updated_at').order(full?'id':'updated_at').range(i,i+999);
       if(!full)q=q.gt('updated_at',PCUR);
       const r=await q;if(r.error){if(PLEVE){PLEVE=false;continue}console.warn('catálogo:',r.error.message);return}   // sem a lista leve (SQL não rodado): usa a tabela completarows=rows.concat(r.data||[]);
-      if(full&&i==0&&!PMAP.size&&rows.length){rows.forEach(x=>{if(x.data)PMAP.set(x.id,x.data)});S.products=[...PMAP.values()].filter(p=>p&&!p.ina&&!p.ocat&&(+p.p>0||p.livre));if(CUST&&tab=='loja')render()}   // primeira parte já aparece
+      if(full&&i==0&&!PMAP.size&&rows.length){rows.forEach(x=>{if(x.data)PMAP.set(x.id,x.data)});S.products=[...PMAP.values()].filter(p=>p&&!p.ina&&!p.ocat);if(CUST&&tab=='loja')render()}   // primeira parte já aparece
       if(!r.data||r.data.length<1000||rows.length>200000)break;i+=1000;
     }
     if(full){PMAP=new Map();PFULL=Date.now()}
     for(const r of rows){if(r.data){PMAP.set(r.id,r.data);delete FOT[r.id]}if(r.updated_at&&r.updated_at>PCUR)PCUR=r.updated_at}
-    S.products=[...PMAP.values()].filter(p=>p&&!p.ina&&!p.ocat&&(+p.p>0||p.livre));loc();
+    S.products=[...PMAP.values()].filter(p=>p&&!p.ina&&!p.ocat);loc();
     if(CUST&&tab=='loja'&&!document.querySelector('#v input:focus'))render();   // mostra assim que terminar de carregar
   }finally{PBUSY=false}
 }
@@ -588,7 +588,8 @@ const hojeBR=()=>new Date(Date.now()-3*36e5).toISOString().slice(0,10);
 const ofe=p=>{const d=+p.pDe||0;if(!(d>p.p)||soldOut(p))return 0;if(p.ofAte&&String(p.ofAte).slice(0,10)<hojeBR())return 0;return Math.max(1,Math.round((1-p.p/d)*100))};
 const nomeBonito=n=>String(n||'').trim().split(/(\s+)/).map(w=>{if(!w.trim())return w;const l=w.toLowerCase();if(/\d/.test(w))return l.replace(/(\d)l\b/g,'$1L');if(['de','da','do','das','dos','com','e','para','em','por','sem','c/'].includes(l))return l;if(w.length<=2)return w.toUpperCase();return l.charAt(0).toUpperCase()+l.slice(1)}).join('').replace(/^./,c=>c.toUpperCase());
 const semFoto=p=>`<span class="pini">${esc((nomeBonito(p.n).match(/[A-Za-zÀ-ú]/)||['?'])[0].toUpperCase())}<small>sem foto</small></span>`;
-function pcardHtml(p){return `<div class="pcard${soldOut(p)?' off':''}"><div class="pimg">${soldOut(p)?'<span class="sold">Indisponível</span>':ofe(p)?`<span class="ofs">−${ofe(p)}%</span>`:''}${fotoImg(p)||semFoto(p)}</div><div class="pname">${esc(nomeBonito(p.n))}</div>${p.parcN?`<div class="mu" style="font-size:11.5px;font-weight:700">🤝 ${esc(p.parcN)}</div>`:''}${p.marca?`<div class="mu" style="font-size:12.5px;font-weight:600">${esc(p.marca)}</div>`:''}${p.cod?`<div class="mu" style="font-size:12px">(Código ${esc(p.cod)})</div>`:''}<div class="prow"><div class="pprice${ofe(p)?' pof':''}">${R(p.p)}<span class="mu" style="font:13px sans-serif"> / ${esc(p.u)}</span></div>${ofe(p)?`<div class="pde">${R(p.pDe)}</div>`:''}</div>${lowTag(p)}${corChips(p)}${qtyBtn(p)}</div>`}
+const consultaBtn=p=>{const t=tel();return t?`<a class="b s w" style="text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/${waNum(t)}?text=${encodeURIComponent('Olá! Qual o preço de: '+nomeBonito(p.n)+(p.cod?' (código '+p.cod+')':'')+'?')}">Perguntar o preço</a>`:'<button class="b w" disabled>Consulte na loja</button>'};
+function pcardHtml(p){return `<div class="pcard${soldOut(p)?' off':''}"><div class="pimg">${soldOut(p)?'<span class="sold">Indisponível</span>':ofe(p)?`<span class="ofs">−${ofe(p)}%</span>`:''}${fotoImg(p)||semFoto(p)}</div><div class="pname">${esc(nomeBonito(p.n))}</div>${p.parcN?`<div class="mu" style="font-size:11.5px;font-weight:700">🤝 ${esc(p.parcN)}</div>`:''}${p.marca?`<div class="mu" style="font-size:12.5px;font-weight:600">${esc(p.marca)}</div>`:''}${p.cod?`<div class="mu" style="font-size:12px">(Código ${esc(p.cod)})</div>`:''}<div class="prow">${semPreco(p)?'<div class="pprice" style="font-size:15px">Consulte o preço</div>':`<div class="pprice${ofe(p)?' pof':''}">${R(p.p)}<span class="mu" style="font:13px sans-serif"> / ${esc(p.u)}</span></div>`}${ofe(p)?`<div class="pde">${R(p.pDe)}</div>`:''}</div>${lowTag(p)}${corChips(p)}${semPreco(p)?consultaBtn(p):qtyBtn(p)}</div>`}
 function ofertasHtml(){if(q||dep||cat)return '';const l=S.products.filter(ofe).sort((a,b)=>ofe(b)-ofe(a)).slice(0,10);if(l.length<2)return '';
   return `<div class="ofx"><div class="ofh"><h3>🔥 Ofertas</h3>${l.length>1?'<span>arraste →</span>':''}</div><div class="ofr">${l.map(pcardHtml).join('')}</div></div>`}
 const depVai=d=>{dep=dep==d?'':d;cat='';lim=60;render()};
@@ -603,7 +604,7 @@ const corChips=p=>(p.cores&&p.cores.length)?`<div class="corr" role="radiogroup"
 const qtyBtn=p=>{if(soldOut(p))return '<button class="b w" disabled>Indisponível</button>';const k=corKey(p);return S.cart[k]?`<div class="q" style="justify-content:center"><button onclick="add('${k}',-1)" aria-label="Menos">−</button><b>${S.cart[k]}</b><button onclick="add('${k}',1)" aria-label="Mais">+</button></div>`:`<button class="b w" onclick="add('${k}',1)">Adicionar${corSel(p)?' · '+esc(corSel(p)):''}</button>`};
 listHtml=function(){
   const t=q.toLowerCase(),jc=dep=='__jc'?denovo().map(p=>p.id):null,l=S.products.filter(p=>(!dep||(dep=='__of'?ofe(p):dep=='__jc'?jc.includes(p.id):depOf(p)==dep))&&(!cat||(p.c||'SEM CATEGORIA').toUpperCase()==cat)&&kOk(p,t)&&!(EMP.catEsg&&soldOut(p)));
-  l.sort((a,b)=>(soldOut(a)-soldOut(b))||(ord=='az'?a.n.localeCompare(b.n,'pt-BR'):ord=='za'?b.n.localeCompare(a.n,'pt-BR'):ord=='lo'?a.p-b.p:b.p-a.p));
+  l.sort((a,b)=>(soldOut(a)-soldOut(b))||(semPreco(a)-semPreco(b))||(ord=='az'?a.n.localeCompare(b.n,'pt-BR'):ord=='za'?b.n.localeCompare(a.n,'pt-BR'):ord=='lo'?a.p-b.p:b.p-a.p));
   if(!l.length)return '<p class="mu">Nenhum produto encontrado.</p>';
   return '<div class="pg">'+l.slice(0,lim).map(pcardHtml).join('')+'</div>'+(l.length>lim?`<button class="b s w" onclick="lim+=60;$('#pl').innerHTML=listHtml()">Mostrar mais (${l.length-lim})</button>`:'');
 };
@@ -631,6 +632,7 @@ vLoja=function(){
 add=function(k,d){
   const id=String(k).split('@@')[0],pr=S.products.find(x=>x.id==id),stk=pr?stockOf(pr):null,cur=Object.entries(S.cart).filter(([kk])=>kk.split('@@')[0]==id).reduce((a,[,v])=>a+v,0);
   if(d>0&&pr&&soldOut(pr)){toastMsg('Produto indisponível.');return}
+  if(d>0&&pr&&semPreco(pr)){toastMsg('Consulte o preço com a loja.');return}
   if(d>0&&stk!==null&&cur+d>stk){toastMsg('Só temos '+stk+' em estoque.');return}
   S.cart[k]=Math.max(0,(S.cart[k]||0)+d);if(!S.cart[k])delete S.cart[k];
   save();const y=scrollY;render();scrollTo(0,y);
@@ -1544,6 +1546,7 @@ function copyLink(){
 
 /* ===== ESTOQUE, CÓDIGO DE BARRAS ===== */
 const stockOf=p=>(!EMP.catEst||p.est===''||p.est==null||isNaN(+p.est))?null:+p.est;   // "o catálogo usa o estoque" desligado: tudo disponível
+const semPreco=p=>!(+p.p>0)&&!p.livre;
 const soldOut=p=>{const s=stockOf(p);return s!==null&&s<=0};
 const lowTag=p=>{const s=stockOf(p);return s!==null&&s>0&&s<=5?`<div class="low">Restam ${s}</div>`:''};
 function scanAdd(){
