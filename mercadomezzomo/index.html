@@ -494,7 +494,8 @@ async function loadProducts(){
     for(;;){
       let q=sb.from(PLEVE?'products_leve':'products').select('id,data,updated_at').order(full?'id':'updated_at').range(i,i+999);
       if(!full)q=q.gt('updated_at',PCUR);
-      const r=await q;if(r.error){if(PLEVE){PLEVE=false;continue}console.warn('catálogo:',r.error.message);return}   // sem a lista leve (SQL não rodado): usa a tabela completarows=rows.concat(r.data||[]);
+      const r=await q;if(r.error){if(PLEVE){PLEVE=false;continue}console.warn('catálogo:',r.error.message);return}   // sem a lista leve (SQL não rodado): usa a tabela completa
+      rows=rows.concat(r.data||[]);
       if(full&&i==0&&!PMAP.size&&rows.length){rows.forEach(x=>{if(x.data)PMAP.set(x.id,x.data)});S.products=[...PMAP.values()].filter(p=>p&&!p.ina&&!p.ocat);if(CUST&&tab=='loja')render()}   // primeira parte já aparece
       if(!r.data||r.data.length<1000||rows.length>200000)break;i+=1000;
     }
