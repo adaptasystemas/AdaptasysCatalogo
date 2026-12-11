@@ -1549,7 +1549,7 @@ function copyLink(){
 }
 
 /* ===== ESTOQUE, CÓDIGO DE BARRAS ===== */
-const stockOf=p=>(!EMP.catEst||p.est===''||p.est==null||isNaN(+p.est))?null:+p.est;   // "o catálogo usa o estoque" desligado: tudo disponível
+const stockOf=p=>(EMP.catEst===false||p.est===''||p.est==null||isNaN(+p.est))?null:+p.est;   // "o catálogo usa o estoque" desligado: tudo disponível
 const semPreco=p=>!(+p.p>0)&&!p.livre;
 const soldOut=p=>{const s=stockOf(p);return s!==null&&s<=0};
 const lowTag=p=>{const s=stockOf(p);return s!==null&&s>0&&s<=5?`<div class="low">Restam ${s}</div>`:''};
