@@ -144,6 +144,7 @@ input,select,textarea{border-radius:10px;border:1.5px solid var(--bd)}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 3px #1a6ae033}
 .pimg{position:relative}
 .pcard.off{opacity:.62}.pcard.off .pimg img{filter:grayscale(1)}
+.soeb{display:inline-block;margin:0 0 10px;padding:6px 12px;border-radius:999px;border:1px solid #cfd4da;background:#fff;color:#444;font:600 13px system-ui,sans-serif;cursor:pointer}.soeb.on{background:#e6f4ea;border-color:#8cc9a0;color:#1e6b3a}
 .sold{position:absolute;left:6px;top:6px;background:#5b6475;color:#fff;font:700 11px system-ui,sans-serif;padding:3px 8px;border-radius:8px;letter-spacing:.3px}
 .low{font-size:12px;font-weight:700;color:#b45309}
 [hidden]{display:none!important}
@@ -580,11 +581,13 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(atuPen
 addEventListener('load',()=>{try{if(sessionStorage.getItem('atuok')){sessionStorage.removeItem('atuok');setTimeout(()=>toastMsg('✅ App atualizado'),900)}}catch(e){}});
 
 /* ===== VITRINE (estilo catálogo) ===== */
-let cat='',dep='',ord='az',lim=60;
+let cat='',dep='',ord='az',lim=60,SOE=null,SHOWOFF=false;
 /* Departamento › Categoria: a estrutura vem dos ajustes da loja (EMP.tax) */
 const semC=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().trim();
 const HIDE=()=>EMP.catEsg!==false;
-const visP=p=>!(HIDE()&&soldOut(p));
+const soe=()=>SOE===null?HIDE():SOE;
+const visP=p=>!(soe()&&soldOut(p));
+const soeTog=()=>{SOE=!soe();SHOWOFF=false;cat='';lim=60;render()};
 const depOf=p=>{if(p.dep)return String(p.dep).toUpperCase();const c=semC(p.c);if(c)for(const t of EMP.tax||[])if((t.c||[]).some(x=>semC(x)==c))return String(t.d).toUpperCase();return 'OUTROS'};
 const depList=()=>{const m={};S.products.filter(visP).forEach(p=>{const d=depOf(p);m[d]=(m[d]||0)+1});const o=(EMP.tax||[]).map(t=>String(t.d).toUpperCase()),ix=d=>{const i=o.indexOf(d);return i<0?999:i};return Object.entries(m).sort((a,b)=>ix(a[0])-ix(b[0])||a[0].localeCompare(b[0],'pt-BR'))};
 const DICO=[['MERCEARIA','🥫'],['MATINAIS','☕'],['DOCE','🍫'],['BEBIDA','🥤'],['FRIOS','🧀'],['LATIC','🧀'],['ACOUGUE','🥩'],['CARNE','🥩'],['HORTI','🥬'],['PADARIA','🥖'],['CONGELADO','🧊'],['LIMPEZA','🧽'],['HIGIENE','🧴'],['PERFUM','🧴'],['BAZAR','🧺'],['UTILIDADE','🧺'],['PET','🐾']];
@@ -598,8 +601,8 @@ const consultaBtn=p=>{const t=tel();return t?`<a class="b s w" style="text-align
 const pesOn=p=>!!p.pes&&String(p.u||'').toLowerCase()=='kg';
 const pesMsg=p=>pesOn(p)?(p.pesMsg||'Produto pesado na hora. O valor final pode mudar conforme o peso.'):'';
 const pesBox=p=>pesOn(p)?`<div class="pesb">⚖️ <span><b>${esc(pesMsg(p).split('. ')[0].replace(/\.$/,''))}.</b> ${esc(pesMsg(p).split('. ').slice(1).join('. '))}</span></div>`:'';
-function pcardHtml(p){return `<div class="pcard${soldOut(p)?' off':''}"><div class="pimg" onclick="pdetAbre('${p.id}')">${pesOn(p)?'<span class="pest">⚖️ Pesável</span>':''}${soldOut(p)?'<span class="sold">Indisponível</span>':ofe(p)?`<span class="ofs">−${ofe(p)}%</span>`:''}${fotoImg(p)||semFoto(p)}</div><div class="pname" onclick="pdetAbre('${p.id}')">${esc(nomeBonito(p.n))}</div>${p.parcN?`<div class="mu" style="font-size:11.5px;font-weight:700">🤝 ${esc(p.parcN)}</div>`:''}${p.marca?`<div class="mu" style="font-size:12.5px;font-weight:600">${esc(p.marca)}</div>`:''}${p.cod?`<div class="mu" style="font-size:12px">(Código ${esc(p.cod)})</div>`:''}<div class="prow">${semPreco(p)?'<div class="pprice" style="font-size:15px">Consulte o preço</div>':`<div class="pprice${ofe(p)?' pof':''}">${R(p.p)}<span class="mu" style="font:13px sans-serif"> / ${esc(p.u)}</span></div>`}${ofe(p)?`<div class="pde">${R(p.pDe)}</div>`:''}</div>${lowTag(p)}${corChips(p)}${semPreco(p)?consultaBtn(p):qtyBtn(p)}${pesBox(p)}</div>`}
-function ofertasHtml(){if(q||dep||cat)return '';const l=S.products.filter(ofe).sort((a,b)=>ofe(b)-ofe(a)).slice(0,10);if(l.length<2)return '';
+function pcardHtml(p){return `<div class="pcard${soldOut(p)?' off':''}"><div class="pimg" onclick="pdetAbre('${p.id}')">${pesOn(p)?'<span class="pest">⚖️ Pesável</span>':''}${soldOut(p)?'<span class="sold">Indisponível</span>':ofe(p)?`<span class="ofs">−${ofe(p)}%</span>`:(stockOf(p)!==null&&stockOf(p)<=3)?`<span class="sold" style="background:#b26a00">Últimas ${stockOf(p)}</span>`:''}${fotoImg(p)||semFoto(p)}</div><div class="pname" onclick="pdetAbre('${p.id}')">${esc(nomeBonito(p.n))}</div>${p.parcN?`<div class="mu" style="font-size:11.5px;font-weight:700">🤝 ${esc(p.parcN)}</div>`:''}${p.marca?`<div class="mu" style="font-size:12.5px;font-weight:600">${esc(p.marca)}</div>`:''}${p.cod?`<div class="mu" style="font-size:12px">(Código ${esc(p.cod)})</div>`:''}<div class="prow">${semPreco(p)?'<div class="pprice" style="font-size:15px">Consulte o preço</div>':`<div class="pprice${ofe(p)?' pof':''}">${R(p.p)}<span class="mu" style="font:13px sans-serif"> / ${esc(p.u)}</span></div>`}${ofe(p)?`<div class="pde">${R(p.pDe)}</div>`:''}</div>${lowTag(p)}${corChips(p)}${semPreco(p)?consultaBtn(p):qtyBtn(p)}${pesBox(p)}</div>`}
+function ofertasHtml(){if(q||dep||cat)return '';const l=S.products.filter(p=>ofe(p)&&!(soe()&&soldOut(p))).sort((a,b)=>ofe(b)-ofe(a)).slice(0,10);if(l.length<2)return '';
   return `<div class="ofx"><div class="ofh"><h3>🔥 Ofertas</h3>${l.length>1?'<span>arraste →</span>':''}</div><div class="ofr">${l.map(pcardHtml).join('')}</div></div>`}
 function depScroll(d){const f=d.scrollLeft+d.clientWidth>=d.scrollWidth-4;d.classList.toggle('fim',f);const b=d.nextElementSibling;if(b)b.hidden=f}
 new MutationObserver(()=>document.querySelectorAll('.deps:not([data-ds])').forEach(d=>{d.dataset.ds=1;depScroll(d)})).observe(document.documentElement,{childList:true,subtree:true});
@@ -614,7 +617,7 @@ function corPick(id,i){const p=S.products.find(x=>x.id==id);if(!p||!p.cores||!p.
 const corChips=p=>(p.cores&&p.cores.length)?`<div class="corr" role="radiogroup" aria-label="Cor">${p.cores.map((c,i)=>`<button type="button" role="radio" aria-checked="${corSel(p)==c.n}" class="corb${corSel(p)==c.n?' on':''}" onclick="corPick('${p.id}',${i})"><i style="background:${corHex(c.n)}"></i>${esc(c.n)}${S.cart[p.id+'@@'+c.n]?` <b>${S.cart[p.id+'@@'+c.n]}</b>`:''}</button>`).join('')}</div>`:'';
 const qtyBtn=p=>{if(soldOut(p))return '<button class="b w" disabled>Indisponível</button>';const k=corKey(p);return S.cart[k]?`<div class="q" style="justify-content:center"><button onclick="add('${k}',-1)" aria-label="Menos">−</button><b>${S.cart[k]}</b><button onclick="add('${k}',1)" aria-label="Mais">+</button></div>`:`<button class="b w" onclick="add('${k}',1)">Adicionar${corSel(p)?' · '+esc(corSel(p)):''}</button>`};
 listHtml=function(){
-  const t=q.toLowerCase(),jc=dep=='__jc'?denovo().map(p=>p.id):null,hide=HIDE();
+  const t=q.toLowerCase(),jc=dep=='__jc'?denovo().map(p=>p.id):null,hide=soe();
   const base=S.products.filter(p=>(!dep||(dep=='__of'?ofe(p):dep=='__jc'?jc.includes(p.id):depOf(p)==dep))&&(!cat||(p.c||'SEM CATEGORIA').toUpperCase()==cat)&&kOk(p,t));
   const ord2=(a,b)=>(soldOut(a)-soldOut(b))||(semPreco(a)-semPreco(b))||(ord=='az'?a.n.localeCompare(b.n,'pt-BR'):ord=='za'?b.n.localeCompare(a.n,'pt-BR'):ord=='lo'?a.p-b.p:b.p-a.p);
   const l=base.filter(p=>!(hide&&soldOut(p))).sort(ord2);
@@ -623,7 +626,8 @@ listHtml=function(){
   let h='';
   if(l.length)h+=(off.length?'<h4 class="secb">Disponíveis <span>'+l.length+'</span></h4>':'')+'<div class="pg">'+l.slice(0,lim).map(pcardHtml).join('')+'</div>'+(l.length>lim?`<button class="b s w" onclick="lim+=60;$('#pl').innerHTML=listHtml()">Mostrar mais (${l.length-lim})</button>`:'');
   if(off.length){
-    h+='<h4 class="secb">Indisponíveis agora <span>'+off.length+'</span></h4><div class="pg">'+off.slice(0,6).map(pcardHtml).join('')+'</div>';
+    if(!SHOWOFF)h+='<button class="b s w" style="margin:12px 0" onclick="SHOWOFF=true;$(\'#pl\').innerHTML=listHtml()">'+off.length+(off.length>1?' produtos indisponíveis':' produto indisponível')+' · ver</button>';
+    else h+='<h4 class="secb">Indisponíveis agora <span>'+off.length+'</span></h4><div class="pg">'+off.slice(0,12).map(pcardHtml).join('')+'</div>';
     const c0=(off[0].c||'').toUpperCase(),ids=new Set(l.map(p=>p.id));
     const sg=S.products.filter(p=>!soldOut(p)&&!semPreco(p)&&(p.c||'').toUpperCase()==c0&&c0&&!ids.has(p.id)).slice(0,4);
     const sg2=l.length?[]:sg;
@@ -644,11 +648,12 @@ vLoja=function(){
   const n=count();
   const dl=depList();
   return `${horBarra()}${MF?`<button class="crb" onclick="go('eu')"><span class="cri">${ICC}</span><span class="crt">Crédito disponível<b>${R(MF.disp)}</b></span><span class="crc">›</span></button>`:''}
-  ${(()=>{const nof=S.products.filter(ofe).length,njc=CUST?denovo().length:0;if(dl.length<2&&!nof&&njc<2)return '';
+  ${(()=>{const nof=S.products.filter(p=>ofe(p)&&!(soe()&&soldOut(p))).length,njc=CUST?denovo().length:0;if(dl.length<2&&!nof&&njc<2)return '';
     return `<div class="depw"><div class="deps" role="tablist" aria-label="Departamentos" onscroll="depScroll(this)"><button class="${dep?'':'on'}" onclick="depVai('')"><span>🛒</span>Tudo <small>${S.products.filter(visP).length}</small></button>${nof?`<button class="${dep=='__of'?'on':''} dof" onclick="depVai('__of')"><span>🔥</span>Ofertas (${nof})</button>`:''}${njc>1?`<button class="${dep=='__jc'?'on':''}" onclick="depVai('__jc')"><span>🔁</span>Já comprei</button>`:''}${dl.length>1?dl.map(([d,k])=>`<button class="${dep==d?'on':''}" onclick="depVai('${esc(d).replace(/'/g,"\\'")}')" title="${k} produtos"><span>${dIco(d)}</span>${esc(d.charAt(0)+d.slice(1).toLowerCase())} <small>${k}</small></button>`).join(''):''}</div><button type="button" class="depar" aria-label="Ver mais categorias" onclick="const d=this.previousElementSibling;d.scrollBy({left:d.clientWidth*.7,behavior:'smooth'})">›</button></div>`})()}
-  <div class="srch"><input placeholder="Buscar produto, marca ou código de barras" value="${esc(q)}" onkeydown="if(event.key=='Enter')scanAdd()" oninput="q=this.value;lim=60;$('#pl').innerHTML=listHtml();const d=document.querySelector('.ofx');if(d)d.hidden=!!q">
+  <div class="srch"><input placeholder="Buscar produto, marca ou código de barras" value="${esc(q)}" onkeydown="if(event.key=='Enter')scanAdd()" oninput="q=this.value;lim=60;SHOWOFF=false;$('#pl').innerHTML=listHtml();const d=document.querySelector('.ofx');if(d)d.hidden=!!q">
   <select aria-label="Categoria" onchange="cat=this.value;lim=60;$('#pl').innerHTML=listHtml()"><option value="">${dep?'Todas as categorias':'Todos'} (${dep?(dl.find(x=>x[0]==dep)||[0,0])[1]:S.products.filter(visP).length})</option>${catList().map(([c,k])=>`<option value="${esc(c)}" ${cat==c?'selected':''}>${esc(c)} (${k})</option>`).join('')}</select>
   <select aria-label="Ordenar" onchange="ord=this.value;lim=60;$('#pl').innerHTML=listHtml()">${[['az','A-Z'],['za','Z-A'],['lo','Menor preço'],['hi','Maior preço']].map(([v,x])=>`<option value="${v}" ${ord==v?'selected':''}>Ordenar: ${x}</option>`).join('')}</select></div>
+  <button type="button" class="soeb${soe()?' on':''}" aria-pressed="${soe()}" onclick="soeTog()">${soe()?'✓ ':''}Só com estoque</button>
   ${ofertasHtml()}<div id="pl">${listHtml()}</div>
   
   ${n?`<button class="b cb" onclick="go('cart')">🛒 Ver carrinho · ${n} ${n>1?'itens':'item'} · ${R(total())}</button>`:''}`;
