@@ -144,7 +144,29 @@ const IC={rota:'<path d="m3 11 19-9-9 19-2-8z"/>',tel:'<path d="M22 16.9v3a2 2 0
 /* ===== CORES: definidas pela loja em Gestão > Entregadores (ficam guardadas para abrir já certo) ===== */
 function aplicaCores(c,t){const r=document.documentElement.style,ok=x=>/^#[0-9a-fA-F]{6}$/.test(x||'');if(ok(c))r.setProperty('--ac',c);if(ok(t)){r.setProperty('--top',t);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t}}
 try{const k=JSON.parse(localStorage.getItem('mo-ent-cores')||'{}');aplicaCores(k.c,k.t)}catch(e){}
-async function cores(){try{const r=await sb.from('config').select('data').eq('id','empresa').maybeSingle();const d=(r&&r.data&&r.data.data)||{};aplicaCores(d.entCor,d.entTopo);localStorage.setItem('mo-ent-cores',JSON.stringify({c:d.entCor||'',t:d.entTopo||''}))}catch(e){}}
+/* ícone e nome do app do entregador: desenho próprio (moto de entrega) na cor do entregador, diferente do app do cliente */
+let _eik='';
+function entIdent(d){
+  const base=String(d.appN||d.n||'').trim();if(!base)return;const cor=/^#[0-9a-fA-F]{6}$/.test(d.entCor||'')?d.entCor:'#1E4FD8',k=base+'|'+cor;if(k==_eik)return;_eik=k;
+  try{
+    const mk=z=>{const c=document.createElement('canvas');c.width=c.height=z;const g=c.getContext('2d'),u=z/100;g.fillStyle=cor;g.fillRect(0,0,z,z);
+      g.fillStyle='rgba(255,255,255,.14)';g.beginPath();g.arc(50*u,46*u,36*u,0,7);g.fill();
+      g.strokeStyle='#fff';g.fillStyle='#fff';g.lineWidth=5*u;g.lineCap='round';g.lineJoin='round';
+      g.beginPath();g.arc(30*u,60*u,9*u,0,7);g.stroke();g.beginPath();g.arc(72*u,60*u,9*u,0,7);g.stroke();
+      g.beginPath();g.moveTo(30*u,60*u);g.lineTo(44*u,60*u);g.lineTo(54*u,44*u);g.lineTo(66*u,44*u);g.lineTo(72*u,60*u);g.stroke();
+      g.beginPath();g.moveTo(66*u,44*u);g.lineTo(62*u,34*u);g.lineTo(70*u,34*u);g.stroke();
+      g.fillRect(22*u,34*u,26*u,20*u);g.fillStyle=cor;g.fillRect(27*u,40*u,16*u,3*u);
+      g.fillStyle='#fff';g.font='800 '+Math.round(11*u)+'px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(base.slice(0,9).toUpperCase(),50*u,82*u);
+      g.font='700 '+Math.round(8*u)+'px system-ui,sans-serif';g.fillText('ENTREGA',50*u,92*u);return c.toDataURL('image/png')};
+    const i192=mk(192),i512=mk(512),u0=new URL('./',location.href).href,nome=base+' Entrega';
+    const man={name:nome,short_name:(base.slice(0,5)+' Entrega').slice(0,12),start_url:u0,scope:u0,id:u0,display:'standalone',background_color:cor,theme_color:'#0B1F4D',lang:'pt-BR',icons:[{src:i192,sizes:'192x192',type:'image/png',purpose:'any'},{src:i512,sizes:'512x512',type:'image/png',purpose:'any'},{src:i512,sizes:'512x512',type:'image/png',purpose:'maskable'}]};
+    const u=URL.createObjectURL(new Blob([JSON.stringify(man)],{type:'application/manifest+json'}));
+    const l=document.querySelector('link[rel=manifest]');if(l)l.href=u;
+    const t=document.querySelector('link[rel=apple-touch-icon]');if(t)t.href=i512;
+    const ic=document.querySelector('link[rel=icon]');if(ic)ic.href=i192;
+    const tt=document.querySelector('meta[name=apple-mobile-web-app-title]');if(tt)tt.content=(base.slice(0,5)+' Entrega').slice(0,12);
+  }catch(e){}}
+async function cores(){try{const r=await sb.from('config').select('data').eq('id','empresa').maybeSingle();const d=(r&&r.data&&r.data.data)||{};aplicaCores(d.entCor,d.entTopo);entIdent(d);localStorage.setItem('mo-ent-cores',JSON.stringify({c:d.entCor||'',t:d.entTopo||''}))}catch(e){}}
 /* ===== DISTÂNCIA: GPS do entregador (só com o app aberto) ===== */
 function gps(){if(!navigator.geolocation||gps.on)return;gps.on=1;navigator.geolocation.watchPosition(p=>{const n={lat:p.coords.latitude,lng:p.coords.longitude};const mudou=!POS||km(POS,n)>.1;POS=n;if(mudou)desenhar()},()=>{},{enableHighAccuracy:false,maximumAge:60000,timeout:20000})}
 const km=(a,b)=>{const R=6371,dl=(b.lat-a.lat)*Math.PI/180,dg=(b.lng-a.lng)*Math.PI/180,x=Math.sin(dl/2)**2+Math.cos(a.lat*Math.PI/180)*Math.cos(b.lat*Math.PI/180)*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
