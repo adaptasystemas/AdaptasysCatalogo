@@ -488,8 +488,16 @@ let PMAP=new Map(),PCUR='',PFULL=0,PBUSY=false,PLEVE=true;
 /* fotos: a lista vem sem foto (products_leve); a foto de cada produto é buscada quando aparece na tela */
 const FOT={},FPN=new Set();let fTm=null;
 function fotoDe(p){if(p.img)return p.img;if(!p.fo)return '';if(FOT[p.id]!==undefined)return FOT[p.id];FPN.add(p.id);clearTimeout(fTm);fTm=setTimeout(fotoBusca,40);return null}
-async function fotoBusca(){const ids=[...FPN].filter(i=>FOT[i]===undefined);FPN.clear();for(let k=0;k<ids.length;k+=30){const ch=ids.slice(k,k+30);let r;try{r=await sb.from('products').select('id,img:data->>img').in('id',ch)}catch(e){continue}if(!r||r.error)continue;
-  for(const x of r.data||[]){FOT[x.id]=x.img||'';document.querySelectorAll('img[data-fid="'+x.id+'"]').forEach(im=>{if(x.img){im.src=x.img;im.style.opacity=1}else im.remove()})}}}
+/* cache de fotos no aparelho (IndexedDB): baixa de novo só a foto que mudou (fv = marca da foto; sem ela, vale por 3 dias) */
+const FC=(()=>{let d=null;const ab=()=>d||(d=new Promise(ok=>{try{const q=indexedDB.open('mo-fotos',1);q.onupgradeneeded=()=>q.result.createObjectStore('f',{keyPath:'id'});q.onsuccess=()=>ok(q.result);q.onerror=()=>ok(null)}catch(e){ok(null)}}));
+  return {async get(ids){const db=await ab(),o={};if(!db)return o;return new Promise(ok=>{try{const s=db.transaction('f').objectStore('f');let n=ids.length;if(!n)return ok(o);ids.forEach(i=>{const r=s.get(i);r.onsuccess=()=>{if(r.result)o[i]=r.result;if(!--n)ok(o)};r.onerror=()=>{if(!--n)ok(o)}})}catch(e){ok(o)}})},
+    async put(l){const db=await ab();if(!db||!l.length)return;try{const s=db.transaction('f','readwrite').objectStore('f');l.forEach(x=>s.put(x))}catch(e){}},
+    ok:(c,p)=>!!c&&(p&&p.fv?c.fv==p.fv:Date.now()-c.t<3*864e5)}})();
+async function fotoBusca(){const ids=[...FPN].filter(i=>FOT[i]===undefined);FPN.clear();if(!ids.length)return;
+  const cc=await FC.get(ids),falta=[];
+  for(const i of ids){const c=cc[i],p=PMAP.get(i);if(FC.ok(c,p)){FOT[i]=c.img||'';document.querySelectorAll('img[data-fid="'+i+'"]').forEach(im=>{if(c.img){im.src=c.img;im.style.opacity=1}else im.remove()})}else falta.push(i)}
+  for(let k=0;k<falta.length;k+=30){const ch=falta.slice(k,k+30);let r;try{r=await sb.from('products').select('id,img:data->>img').in('id',ch)}catch(e){continue}if(!r||r.error)continue;const sv=[];
+    for(const x of r.data||[]){FOT[x.id]=x.img||'';const p=PMAP.get(x.id);sv.push({id:x.id,img:x.img||'',fv:(p&&p.fv)||'',t:Date.now()});document.querySelectorAll('img[data-fid="'+x.id+'"]').forEach(im=>{if(x.img){im.src=x.img;im.style.opacity=1}else im.remove()})}FC.put(sv)}}
 const fotoImg=(p,cls,alt)=>{const f=fotoDe(p);return f?`<img${cls?` class="${cls}"`:''} alt="${alt||''}" src="${f}">`:f===null?`<img${cls?` class="${cls}"`:''} alt="${alt||''}" data-fid="${p.id}" style="opacity:0;transition:opacity .2s" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==">`:''};
 async function loadProducts(){
   if(!sb||PBUSY)return;PBUSY=true;
@@ -956,8 +964,10 @@ const fmtTel=v=>{const d=digits(v);return d.length==11?`(${d.slice(0,2)}) ${d.sl
 const fmtCnpj=v=>{const d=digits(v);return d.length==14?d.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/,'$1.$2.$3/$4-$5'):String(v).trim()};
 async function loadCfg(){
   if(!sb)return;
-  const {data,error}=await sb.from('config').select('data').eq('id','empresa').maybeSingle();
-  if(!error&&data&&data.data){EMP={...EMP0,...data.data};try{localStorage.setItem('mkcfg',JSON.stringify(EMP))}catch(e){}}
+  let cu='';try{cu=localStorage.getItem('mkcfg_u')||''}catch(e){}
+  if(cu&&localStorage.getItem('mkcfg')){const v=await sb.from('config').select('updated_at').eq('id','empresa').maybeSingle();if(v&&!v.error&&v.data&&v.data.updated_at==cu)return}   // não mudou: não baixa a logo de novo
+  const {data,error}=await sb.from('config').select('data,updated_at').eq('id','empresa').maybeSingle();
+  if(!error&&data&&data.data){EMP={...EMP0,...data.data};try{localStorage.setItem('mkcfg',JSON.stringify(EMP));if(data.updated_at)localStorage.setItem('mkcfg_u',data.updated_at)}catch(e){}}
 }
 /* "Entrega a partir de R$ 5,00 · retirada grátis" (vazio se a loja não cadastrou taxas) */
 function entInfo(){try{if(!taxaAtiva())return '';const v=[...(EMP.taxas||[]).map(t=>+t.v),...(padOn()?[+EMP.taxaPad]:[])].filter(x=>!isNaN(x));if(!v.length)return '';const mn=Math.min(...v);
