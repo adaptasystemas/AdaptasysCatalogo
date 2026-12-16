@@ -215,7 +215,7 @@ body.cust .pcard .b.w,.pcard .b.w{padding:6px 10px;min-height:36px;font-size:15p
 .corb i{width:13px;height:13px;border-radius:50%;border:1px solid #8886;display:inline-block}
 .corb.on{border:2px solid #185FA5;padding:3px 9px;font-weight:700}
 </style></head><body>
-<header class="top"><img id="hl" src="logo.png" alt="" onerror="this.style.display='none'"><div class="sp" id="sp" onclick="ficha()"><b></b><small id="sub"></small></div><button class="b s" id="ins" hidden style="padding:6px 10px;font-size:13px" onclick="ip.prompt()">Instalar app</button><button class="b rd" id="lo" hidden onclick="sb.auth.signOut().then(()=>location.reload())">Sair</button><button class="acc" id="acc" hidden onclick="go('eu')" aria-label="Minha conta"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg><i hidden></i></button></header><div id="fic" class="fic" hidden></div>
+<header class="top"><img id="hl" src="logo.png" alt="" onerror="this.style.display='none'"><div class="sp" id="sp" onclick="ficha()"><b></b><small id="sub"></small></div><button class="b s" id="ins" hidden style="padding:6px 10px;font-size:13px" onclick="ip.prompt()">Instalar app</button><button class="b rd" id="lo" hidden onclick="sb.auth.signOut().then(()=>location.reload())">Sair</button><button class="acc" id="shb" onclick="lojaShare()" aria-label="Compartilhar a loja" title="Compartilhar a loja"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg></button><button class="acc" id="acc" hidden onclick="go('eu')" aria-label="Minha conta"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg><i hidden></i></button></header><div id="fic" class="fic" hidden></div>
 <main id="v"></main>
 <nav id="nav"></nav>
 <a id="wa" class="wa" hidden target="_blank" rel="noopener" aria-label="Falar no WhatsApp">💬</a>
@@ -1193,6 +1193,11 @@ function impCSV(inp){
 }
 
 /* ===== ENDEREÇO REAL PELO GPS + LOGIN QUE FICA SALVO ===== */
+/* compartilha o link da loja (WhatsApp etc.) com o nome da loja */
+async function lojaShare(){const url=(EMP.site||'').trim()||location.origin+location.pathname.replace(/[^\/]*$/,'');const nome=EMP.n||'Nossa loja';
+  const texto='\u{1F6D2} '+nome+': faça seu pedido pelo app, com entrega e retirada.';
+  try{if(navigator.share){await navigator.share({title:nome,text:texto,url});return}}catch(e){if(e&&e.name=='AbortError')return}
+  try{await navigator.clipboard.writeText(texto+'\n'+url);toastMsg('Link copiado. Cole no WhatsApp.')}catch(e){prompt('Copie o link:',url)}}
 function toastMsg(t){const b=document.createElement('div');b.className='gps';b.textContent=t;document.body.appendChild(b);setTimeout(()=>b.remove(),5000)}
 async function revGeo(lat,lng){
   const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),9000);
