@@ -499,10 +499,17 @@ async function fotoBusca(){const ids=[...FPN].filter(i=>FOT[i]===undefined);FPN.
   for(let k=0;k<falta.length;k+=30){const ch=falta.slice(k,k+30);let r;try{r=await sb.from('products').select('id,img:data->>img').in('id',ch)}catch(e){continue}if(!r||r.error)continue;const sv=[];
     for(const x of r.data||[]){FOT[x.id]=x.img||'';const p=PMAP.get(x.id);sv.push({id:x.id,img:x.img||'',fv:(p&&p.fv)||'',t:Date.now()});document.querySelectorAll('img[data-fid="'+x.id+'"]').forEach(im=>{if(x.img){im.src=x.img;im.style.opacity=1}else im.remove()})}FC.put(sv)}}
 const fotoImg=(p,cls,alt)=>{const f=fotoDe(p);return f?`<img${cls?` class="${cls}"`:''} alt="${alt||''}" src="${f}">`:f===null?`<img${cls?` class="${cls}"`:''} alt="${alt||''}" data-fid="${p.id}" style="opacity:0;transition:opacity .2s" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==">`:''};
+/* lista de produtos guardada no celular: abre na hora com o que ja tem e depois so baixa o que mudou */
+const PCK='prod:'+SB_URL;let PRST=false,PSV=0;
+function pcDb(){return new Promise((ok,no)=>{const r=indexedDB.open('adaptasys-cat',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
+async function pcLer(){try{const d=await pcDb(),c=await new Promise((ok,no)=>{const q=d.transaction('kv').objectStore('kv').get(PCK);q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
+  if(c&&c.v==1&&Array.isArray(c.rows)&&c.rows.length&&c.cur&&!PMAP.size){PMAP=new Map(c.rows);PCUR=c.cur;PFULL=c.full||0;S.products=[...PMAP.values()].filter(p=>p&&!p.ina&&!p.ocat);loc();if(CUST&&tab=='loja'&&!document.querySelector('#v input:focus'))render()}}catch(e){}}
+async function pcGrava(){if(Date.now()-PSV<3000||!PCUR)return;PSV=Date.now();try{const d=await pcDb();const t=d.transaction('kv','readwrite');t.objectStore('kv').put({v:1,rows:[...PMAP.entries()],cur:PCUR,full:PFULL},PCK)}catch(e){}}
 async function loadProducts(){
   if(!sb||PBUSY)return;PBUSY=true;
   try{
-    const full=!PCUR||Date.now()-PFULL>6e5;let rows=[],i=0;
+    if(!PRST){PRST=true;await pcLer()}
+    const full=!PCUR||Date.now()-PFULL>864e5;   // lista completa so 1x por dia (pega produtos apagados); no resto do tempo baixa so o que mudoulet rows=[],i=0;
     for(;;){
       let q=sb.from(PLEVE?'products_leve':'products').select('id,data,updated_at').order(full?'id':'updated_at').range(i,i+999);
       if(!full)q=q.gt('updated_at',PCUR);
@@ -513,7 +520,7 @@ async function loadProducts(){
     }
     if(full){PMAP=new Map();PFULL=Date.now()}
     for(const r of rows){if(r.data){PMAP.set(r.id,r.data);delete FOT[r.id]}if(r.updated_at&&r.updated_at>PCUR)PCUR=r.updated_at}
-    S.products=[...PMAP.values()].filter(p=>p&&!p.ina&&!p.ocat);loc();
+    S.products=[...PMAP.values()].filter(p=>p&&!p.ina&&!p.ocat);loc();pcGrava();
     if(CUST&&tab=='loja'&&!document.querySelector('#v input:focus'))render();   // mostra assim que terminar de carregar
   }finally{PBUSY=false}
 }
@@ -630,7 +637,7 @@ listHtml=function(){
   const base=S.products.filter(p=>(!dep||(dep=='__of'?ofe(p):dep=='__jc'?jc.includes(p.id):depOf(p)==dep))&&(!cat||(p.c||'SEM CATEGORIA').toUpperCase()==cat)&&kOk(p,t));
   const ord2=(a,b)=>(soldOut(a)-soldOut(b))||(semPreco(a)-semPreco(b))||(ord=='az'?a.n.localeCompare(b.n,'pt-BR'):ord=='za'?b.n.localeCompare(a.n,'pt-BR'):ord=='lo'?a.p-b.p:b.p-a.p);
   const l=base.filter(p=>!(hide&&soldOut(p))).sort(ord2);
-  const off=hide&&t?base.filter(soldOut).sort(ord2):[];
+  const off=[];   // sem estoque = nao aparece (nem na busca) quando "Esconder os esgotados" esta ligado; desligado, aparecem no fim da lista como Indisponivel
   if(!l.length&&!off.length)return '<p class="mu">Nenhum produto encontrado.</p>';
   let h='';
   if(l.length)h+=(off.length?'<h4 class="secb">Disponíveis <span>'+l.length+'</span></h4>':'')+'<div class="pg">'+l.slice(0,lim).map(pcardHtml).join('')+'</div>'+(l.length>lim?`<button class="b s w" onclick="lim+=60;$('#pl').innerHTML=listHtml()">Mostrar mais (${l.length-lim})</button>`:'');
@@ -662,7 +669,7 @@ vLoja=function(){
   <div class="srch"><input placeholder="Buscar produto, marca ou código de barras" value="${esc(q)}" onkeydown="if(event.key=='Enter')scanAdd()" oninput="q=this.value;lim=60;SHOWOFF=false;$('#pl').innerHTML=listHtml();const d=document.querySelector('.ofx');if(d)d.hidden=!!q">
   <select aria-label="Categoria" onchange="cat=this.value;lim=60;$('#pl').innerHTML=listHtml()"><option value="">${dep?'Todas as categorias':'Todos'} (${dep?(dl.find(x=>x[0]==dep)||[0,0])[1]:S.products.filter(visP).length})</option>${catList().map(([c,k])=>`<option value="${esc(c)}" ${cat==c?'selected':''}>${esc(c)} (${k})</option>`).join('')}</select>
   <select aria-label="Ordenar" onchange="ord=this.value;lim=60;$('#pl').innerHTML=listHtml()">${[['az','A-Z'],['za','Z-A'],['lo','Menor preço'],['hi','Maior preço']].map(([v,x])=>`<option value="${v}" ${ord==v?'selected':''}>Ordenar: ${x}</option>`).join('')}</select></div>
-  <button type="button" class="soeb${soe()?' on':''}" aria-pressed="${soe()}" onclick="soeTog()">${soe()?'✓ ':''}Só com estoque</button>
+  ${HIDE()?'':`<button type="button" class="soeb${soe()?' on':''}" aria-pressed="${soe()}" onclick="soeTog()">${soe()?'✓ ':''}Só com estoque</button>`}
   ${ofertasHtml()}<div id="pl">${listHtml()}</div>
   
   ${n?`<button class="b cb" onclick="go('cart')">🛒 Ver carrinho · ${n} ${n>1?'itens':'item'} · ${R(total())}</button>`:''}`;
