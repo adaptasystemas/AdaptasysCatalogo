@@ -120,6 +120,15 @@ input[type=range]{padding:0;border:0;background:none}
 .garrow{font-size:34px;line-height:1;animation:gb .9s infinite alternate}
 @keyframes gb{to{transform:translateY(8px)}}
 :root{--bg:#f3f6fb;--card:#fff;--tx:#14213d;--mu:#5b6b84;--bd:#dbe3ee;--ac:#0b4aa8;--ac2:#e3edfb;--b1:#1a6ae0;--b2:#0b4aa8;--rd:#c0392b}
+/* mascote por data */
+.mfx{margin:8px 0;padding:10px 12px;border-radius:14px;background:linear-gradient(135deg,var(--b2),var(--b1));color:#fff;text-align:center;font-weight:700;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.mfx small{display:block;letter-spacing:5px;opacity:.85;font-weight:400;font-size:12px;margin-bottom:2px;white-space:nowrap;overflow:hidden}
+#masc{position:fixed;left:10px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:20;display:flex;align-items:flex-end;gap:6px;pointer-events:none}
+#masc img{width:84px;max-height:110px;object-fit:contain;filter:drop-shadow(0 4px 8px rgba(0,0,0,.25));pointer-events:auto;cursor:pointer;animation:mbal 3s ease-in-out infinite}
+#masc .mbl{pointer-events:auto;position:relative;background:#fff;color:#14213d;border-radius:14px 14px 14px 2px;padding:8px 22px 8px 10px;font-size:13px;line-height:1.3;max-width:170px;box-shadow:0 6px 18px rgba(0,0,0,.2);margin-bottom:30px}
+#masc .mbl button{position:absolute;right:2px;top:0;border:0;background:none;font-size:16px;color:#8a93a8;padding:2px 6px}
+@keyframes mbal{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@media(prefers-reduced-motion:reduce){#masc img{animation:none}}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1520;--card:#18202e;--tx:#eaf0fb;--mu:#94a3bd;--bd:#2a3547;--ac:#7fb0ff;--ac2:#1b2b45;--b1:#3f83e8;--b2:#2a68c8;--rd:#ff8a7a}}
 html[data-app=loja]{--ac:#1d4f91;--ac2:#e1ebf7;--b1:#2b6cb8;--b2:#1d4f91}
 @media(prefers-color-scheme:dark){html[data-app=loja]:not([data-theme=light]){--ac:#7fb0ee;--ac2:#1f2d40;--b1:#3b7bc9;--b2:#2a5fa6}}
@@ -663,7 +672,7 @@ function denovoHtml(){
 vLoja=function(){
   const n=count();
   const dl=depList();
-  return `${horBarra()}${MF?`<button class="crb" onclick="go('eu')"><span class="cri">${ICC}</span><span class="crt">Crédito disponível<b>${R(MF.disp)}</b></span><span class="crc">›</span></button>`:''}
+  return `${mascFaixa()}${horBarra()}${MF?`<button class="crb" onclick="go('eu')"><span class="cri">${ICC}</span><span class="crt">Crédito disponível<b>${R(MF.disp)}</b></span><span class="crc">›</span></button>`:''}
   ${(()=>{const nof=S.products.filter(p=>ofe(p)&&!(soe()&&soldOut(p))).length,njc=CUST?denovo().length:0;if(dl.length<2&&!nof&&njc<2)return '';
     return `<div class="depw"><div class="deps" role="tablist" aria-label="Departamentos" onscroll="depScroll(this)"><button class="${dep?'':'on'}" onclick="depVai('')"><span>🛒</span>Tudo <small>${S.products.filter(visP).length}</small></button>${nof?`<button class="${dep=='__of'?'on':''} dof" onclick="depVai('__of')"><span>🔥</span>Ofertas (${nof})</button>`:''}${njc>1?`<button class="${dep=='__jc'?'on':''}" onclick="depVai('__jc')"><span>🔁</span>Já comprei</button>`:''}${dl.length>1?dl.map(([d,k])=>`<button class="${dep==d?'on':''}" onclick="depVai('${esc(d).replace(/'/g,"\\'")}')" title="${k} produtos"><span>${dIco(d)}</span>${esc(d.charAt(0)+d.slice(1).toLowerCase())} <small>${k}</small></button>`).join(''):''}</div><button type="button" class="depar" aria-label="Ver mais categorias" onclick="const d=this.previousElementSibling;d.scrollBy({left:d.clientWidth*.7,behavior:'smooth'})">›</button></div>`})()}
   <div class="srch"><input placeholder="Buscar produto, marca ou código de barras" value="${esc(q)}" onkeydown="if(event.key=='Enter')scanAdd()" oninput="q=this.value;lim=60;SHOWOFF=false;$('#pl').innerHTML=listHtml();const d=document.querySelector('.ofx');if(d)d.hidden=!!q">
@@ -829,10 +838,18 @@ function renderNav(){
     const n=k=='cart'?count():k=='ped'?pend:0;
     return `<button class="${(tab==k||(!CUST&&k=='loja'&&tab=='cart'))?'on':''}" onclick="go('${k}')" aria-label="${v}"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k=='loja'&&!CUST?'bal':k]}</svg>${n?`<b class="bd">${n}</b>`:''}</span><span class="lb">${v}</span></button>`}).join('');
 }
+/* mascote por data: aparece sozinho no periodo ligado em Ajustes */
+function mascDia(){const L=EMP.mascotes;if(!Array.isArray(L))return null;const d=new Date(),v=(d.getMonth()+1)*100+d.getDate(),pr=x=>{const m=/^\s*(\d{1,2})\/(\d{1,2})\s*$/.exec(String(x||''));return m?(+m[2])*100+(+m[1]):0};
+  return L.find(m=>{if(!m||!m.on||!(m.img||m.faixa))return false;const a=pr(m.de),b=pr(m.ate);return a&&b&&(a<=b?v>=a&&v<=b:v>=a||v<=b)})||null}
+function mascFaixa(){const m=mascDia();return m&&m.faixa?`<div class="mfx">${m.ef?`<small>${esc(m.ef)}</small>`:''}${esc(m.faixa)}</div>`:''}
+function mascDesenha(){let e=document.getElementById('masc');const m=tab=='loja'?mascDia():null;if(!m||!m.img){if(e)e.remove();return}
+  let fx=false;try{fx=sessionStorage.getItem('mascX')==m.id}catch(x){}
+  if(!e){e=document.createElement('div');e.id='masc';document.body.appendChild(e)}
+  e.innerHTML=`${m.msg&&!fx?`<div class="mbl">${esc(m.msg)}<button aria-label="Fechar" onclick="try{sessionStorage.setItem('mascX','${esc(m.id)}')}catch(x){};mascDesenha()">×</button></div>`:''}<img src="${m.img}" alt="" onclick="try{sessionStorage.removeItem('mascX')}catch(x){};mascDesenha()">`}
 function render(){
   renderNav();
   $('#v').innerHTML=({loja:vLoja,cart:vCart,prod:vProd,cli:vCli,ped:vPed,eu:vEu,meus:vMeus,cfg:vCfg,cx:vCaixa})[tab]();
-  window.scrollTo(0,0);
+  window.scrollTo(0,0);try{mascDesenha()}catch(e){}
 }
 let pf='novo';
 vPed=function(){
