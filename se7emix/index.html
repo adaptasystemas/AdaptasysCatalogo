@@ -125,7 +125,7 @@ input[type=range]{padding:0;border:0;background:none}
 .mfx small{display:block;letter-spacing:5px;opacity:.85;font-weight:400;font-size:12px;margin-bottom:2px;white-space:nowrap;overflow:hidden}
 #masc{position:fixed;left:10px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:20;pointer-events:none;transition:left .9s cubic-bezier(.5,0,.2,1),bottom .9s cubic-bezier(.5,0,.2,1)}
 #masc.big{left:calc(50% - 115px);bottom:34vh}
-#masc img{display:block;width:84px;height:auto;pointer-events:auto;cursor:pointer;filter:drop-shadow(0 4px 8px rgba(0,0,0,.25));transition:width .9s cubic-bezier(.5,0,.2,1);animation:mbal 3s ease-in-out infinite}
+#masc img{display:block;width:84px;height:auto;image-rendering:auto;pointer-events:auto;cursor:pointer;filter:drop-shadow(0 4px 8px rgba(0,0,0,.25));transition:width .9s cubic-bezier(.5,0,.2,1);animation:mbal 3s ease-in-out infinite}
 #masc.big img{width:230px}
 #masc .mbl{pointer-events:auto;position:absolute;left:92px;bottom:34px;width:max-content;max-width:170px;background:#fff;color:#14213d;border-radius:14px 14px 14px 2px;padding:8px 24px 8px 10px;font-size:13px;line-height:1.3;box-shadow:0 6px 18px rgba(0,0,0,.2);transition:opacity .3s}
 #masc.big .mbl{left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);max-width:230px;text-align:center;font-size:15px;border-radius:14px}
@@ -216,7 +216,7 @@ body.cust .pcard .b.w,.pcard .b.w{padding:6px 10px;min-height:36px;font-size:15p
 .pcard .b.w,.pcard .q{margin-top:6px;min-height:44px;height:44px}
 .pini{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;background:#EEF3FF;color:#1E4FD8;font:500 44px/1 system-ui,sans-serif}.pini small{font-size:12px;margin-top:4px;font-weight:400}
 .ofs{font-size:15px}
-.wa{width:40px;height:40px;font-size:19px;opacity:.95}
+.wa{width:auto;min-width:44px;height:44px;padding:0 9px;box-sizing:border-box;border-radius:22px;display:flex;align-items:center;justify-content:center;opacity:.97;text-decoration:none}.wa svg{width:26px;height:26px;flex:none}.wa[hidden]{display:none}.wa .wt{max-width:0;overflow:hidden;white-space:nowrap;font-weight:700;font-size:14px;color:#fff;transition:max-width .6s ease,margin .6s ease}.wa.ex{padding-right:14px}.wa.ex .wt{max-width:130px;margin-left:7px}@media(prefers-reduced-motion:reduce){.wa .wt{transition:none}}
 .ofs{font-size:13px;padding:2px 7px;top:5px;left:5px}
 .mfc{border:1.5px solid var(--bd,#E3E8EF)}.mfh{display:flex;align-items:center;gap:8px;font-size:16px}.mfh svg{width:22px;height:22px;color:#1E4FD8}.mfv{background:#FFF3D6;color:#8A4B00;border-radius:10px;padding:8px 10px;margin-top:10px;font-size:13.5px;font-weight:600}
 .crb{display:flex;align-items:center;gap:10px;width:100%;border:0;background:#E2F5EA;color:#0B5A2B;border-radius:12px;padding:10px 14px;margin:0 0 10px;font:inherit;cursor:pointer;text-align:left}.cri svg{width:24px;height:24px;display:block}.crt{flex:1;display:flex;flex-direction:column;font-size:13px;line-height:1.25}.crt b{font-size:17px}.crc{font-size:22px}
@@ -231,7 +231,7 @@ body.cust .pcard .b.w,.pcard .b.w{padding:6px 10px;min-height:36px;font-size:15p
 <header class="top"><img id="hl" src="logo.png" alt="" onerror="this.style.display='none'"><div class="sp" id="sp" onclick="ficha()"><b></b><small id="sub"></small></div><button class="b s" id="ins" hidden style="padding:6px 10px;font-size:13px" onclick="ip.prompt()">Instalar app</button><button class="b rd" id="lo" hidden onclick="sb.auth.signOut().then(()=>location.reload())">Sair</button><button class="acc" id="shb" onclick="lojaShare()" aria-label="Compartilhar a loja" title="Compartilhar a loja"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg></button><button class="acc" id="acc" hidden onclick="go('eu')" aria-label="Minha conta"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg><i hidden></i></button></header><div id="fic" class="fic" hidden></div>
 <main id="v"></main>
 <nav id="nav"></nav>
-<a id="wa" class="wa" hidden target="_blank" rel="noopener" aria-label="Falar no WhatsApp">💬</a>
+<a id="wa" class="wa" hidden target="_blank" rel="noopener" aria-label="Falar no WhatsApp"><svg viewBox="0 0 32 32" width="26" height="26" fill="#fff" aria-hidden="true"><path d="M16 3C9 3 3.5 8.5 3.5 15.4c0 2.4.7 4.7 1.9 6.6L3.8 28.2l6.4-1.6c1.8 1 3.7 1.5 5.8 1.5 7 0 12.5-5.5 12.5-12.4S23 3 16 3zm0 22.4c-1.8 0-3.6-.5-5.1-1.4l-.4-.2-3.8 1 1-3.7-.3-.4a10 10 0 0 1-1.6-5.3C5.8 9.8 10.4 5.4 16 5.4s10.2 4.4 10.2 10c0 5.5-4.6 10-10.2 10zm5.6-7.5c-.3-.2-1.8-.9-2.1-1s-.5-.2-.7.2c-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.3-.5-2.5-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.5-.5.3-.5c.1-.2 0-.4 0-.5-.1-.2-.7-1.7-1-2.3-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1.1 1.1-1.1 2.6s1.1 3 1.3 3.2c.2.2 2.2 3.4 5.4 4.7 3.2 1.3 3.2.9 3.8.8.6-.1 1.8-.7 2.1-1.5.3-.7.3-1.3.2-1.5 0-.2-.3-.3-.6-.4z"/></svg><span class="wt">Fale conosco</span></a>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
@@ -928,7 +928,7 @@ async function init(){
   CUST=true;tab='loja';me=null;document.body.classList.add('cust');
   const ipr=await ipRetorno();
   if(!ipr&&needInstall())showGate();
-  await loadCfg();applyEmp();if(tel()){$('#wa').href='https://wa.me/'+waNum(tel());$('#wa').hidden=false}
+  await loadCfg();applyEmp();if(tel()){const w=$('#wa');w.href='https://wa.me/'+waNum(tel());w.hidden=false;try{if(!sessionStorage.getItem('waV')){sessionStorage.setItem('waV','1');w.classList.add('ex');setTimeout(()=>w.classList.remove('ex'),4500)}}catch(e){}}
   render();await loadProducts();if(user)await loadMe();if(user&&me)loadMF().then(()=>{if(tab=='eu'||tab=='cart'||tab=='loja')render()});if(user&&me)loadMeus().then(()=>{if(tab=='loja')render()});
   // o cliente pode olhar os produtos e montar o carrinho antes do cadastro; o cadastro é pedido ao enviar o pedido
   if(ipr&&user&&!bloqueado()){tab='meus'}
@@ -1002,7 +1002,7 @@ async function loadCfg(){
   let cu='';try{cu=localStorage.getItem('mkcfg_u')||''}catch(e){}
   if(cu&&localStorage.getItem('mkcfg')){const v=await sb.from('config').select('updated_at').eq('id','empresa').maybeSingle();if(v&&!v.error&&v.data&&v.data.updated_at==cu)return}   // não mudou: não baixa a logo de novo
   const {data,error}=await sb.from('config').select('data,updated_at').eq('id','empresa').maybeSingle();
-  if(!error&&data&&data.data){EMP={...EMP0,...data.data};try{localStorage.setItem('mkcfg',JSON.stringify(EMP));if(data.updated_at)localStorage.setItem('mkcfg_u',data.updated_at)}catch(e){}}
+  if(!error&&data&&data.data){EMP={...EMP0,...data.data};try{localStorage.setItem('mkcfg',JSON.stringify(EMP))}catch(e){try{localStorage.setItem('mkcfg',JSON.stringify({...EMP,mascotes:(EMP.mascotes||[]).map(m=>m===mascDia()?m:{...m,img:''})}))}catch(e2){}}try{if(data.updated_at)localStorage.setItem('mkcfg_u',data.updated_at)}catch(e){}}   // imagem pesada do mascote: se estourar o espaco, guarda so a do dia
 }
 /* "Entrega a partir de R$ 5,00 · retirada grátis" (vazio se a loja não cadastrou taxas) */
 function entInfo(){try{if(!taxaAtiva())return '';const v=[...(EMP.taxas||[]).map(t=>+t.v),...(padOn()?[+EMP.taxaPad]:[])].filter(x=>!isNaN(x));if(!v.length)return '';const mn=Math.min(...v);
