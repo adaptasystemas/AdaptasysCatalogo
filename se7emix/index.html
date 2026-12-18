@@ -987,7 +987,7 @@ function ficha(){
 /* ícone e nome do app = logo e nome desta loja (manifesto montado na hora) */
 let _appKey='';
 function appIdent(){
-  if(APP=='loja')return;const src=EMP.logo||'logo.png',nome=String(EMP.n||'Mercado'),k=src.length+'|'+src.slice(-40)+'|'+nome+'|'+(EMP.appN||'');if(k==_appKey)return;_appKey=k;
+  if(APP=='loja')return;const src=EMP.icone||EMP.logo||'logo.png',nome=String(EMP.n||'Mercado'),k=src.length+'|'+src.slice(-40)+'|'+nome+'|'+(EMP.appN||'');if(k==_appKey)return;_appKey=k;
   const im=new Image();im.onload=()=>{try{
     const mk=z=>{const c=document.createElement('canvas');c.width=c.height=z;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,z,z);const m=z*.1,w=z-2*m,r=Math.min(w/im.width,w/im.height);g.drawImage(im,(z-im.width*r)/2,(z-im.height*r)/2,im.width*r,im.height*r);return c.toDataURL('image/png')};
     const i192=mk(192),i512=mk(512),base=new URL('./',location.href).href;
