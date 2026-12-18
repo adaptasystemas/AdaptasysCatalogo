@@ -508,8 +508,8 @@ async function pcGrava(){if(Date.now()-PSV<3000||!PCUR)return;PSV=Date.now();try
 async function loadProducts(){
   if(!sb||PBUSY)return;PBUSY=true;
   try{
-    if(!PRST){PRST=true;await pcLer()}
-    const full=!PCUR||Date.now()-PFULL>864e5;   // lista completa so 1x por dia (pega produtos apagados); no resto do tempo baixa so o que mudoulet rows=[],i=0;
+    if(!PRST){PRST=true;await Promise.race([pcLer(),new Promise(r=>setTimeout(r,2000))])}
+    const full=!PCUR||Date.now()-PFULL>864e5;let rows=[],i=0;   // lista completa so 1x por dia (pega produtos apagados); no resto do tempo baixa so o que mudou
     for(;;){
       let q=sb.from(PLEVE?'products_leve':'products').select('id,data,updated_at').order(full?'id':'updated_at').range(i,i+999);
       if(!full)q=q.gt('updated_at',PCUR);
