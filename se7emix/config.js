@@ -8,3 +8,5 @@ window.MO_CFG = {
   fakeDom: '',
   produto: 'SE7VEN SOLUÇÕES ENERGETICAS'
 };
+
+window.MANIFESTO_REAL=1;

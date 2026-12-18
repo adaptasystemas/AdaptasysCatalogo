@@ -8,3 +8,5 @@ window.MO_CFG = {
   fakeDom: '',
   produto: 'MERCADO MEZZOMO'
 };
+
+window.MANIFESTO_REAL=1;
