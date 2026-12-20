@@ -1125,12 +1125,12 @@ function appIdent(){
   const im=new Image();im.onload=()=>{try{
     const mk=z=>{const c=document.createElement('canvas');c.width=c.height=z;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,z,z);const m=z*.1,w=z-2*m,r=Math.min(w/im.width,w/im.height);g.drawImage(im,(z-im.width*r)/2,(z-im.height*r)/2,im.width*r,im.height*r);return c.toDataURL('image/png')};
     const i192=mk(192),i512=mk(512),base=new URL('./',location.href).href;
-    const man={name:nome,short_name:String(EMP.appN||nome).slice(0,12),start_url:base,scope:base,id:base,display:'standalone',background_color:'#ffffff',theme_color:'#0b3d91',lang:'pt-BR',icons:[{src:i192,sizes:'192x192',type:'image/png',purpose:'any'},{src:i512,sizes:'512x512',type:'image/png',purpose:'any'},{src:i512,sizes:'512x512',type:'image/png',purpose:'maskable'}]};
+    const man={name:nome,short_name:String(EMP.appN||nome).slice(0,24),start_url:base,scope:base,id:base,display:'standalone',background_color:'#ffffff',theme_color:'#0b3d91',lang:'pt-BR',icons:[{src:i192,sizes:'192x192',type:'image/png',purpose:'any'},{src:i512,sizes:'512x512',type:'image/png',purpose:'any'},{src:i512,sizes:'512x512',type:'image/png',purpose:'maskable'}]};
     if(!window.MANIFESTO_REAL){const u=URL.createObjectURL(new Blob([JSON.stringify(man)],{type:'application/manifest+json'}));
     let l=document.querySelector('link[rel=manifest]');if(!l){l=document.createElement('link');l.rel='manifest';document.head.appendChild(l)}l.href=u}   // com manifesto de verdade no site (scripts/icones.js) o Android cria o app nativo; so sem ele cai no manifesto montado aqui
     let t=document.querySelector('link[rel=apple-touch-icon]');if(!t){t=document.createElement('link');t.rel='apple-touch-icon';document.head.appendChild(t)}t.href=i512;
     const ic=document.querySelector('link[rel=icon]');if(ic)ic.href=i192;
-    const tt=document.querySelector('meta[name=apple-mobile-web-app-title]');if(tt)tt.content=String(EMP.appN||nome).slice(0,14);
+    const tt=document.querySelector('meta[name=apple-mobile-web-app-title]');if(tt)tt.content=String(EMP.appN||nome).slice(0,24);
   }catch(e){}};im.src=src}
 function applyEmp(){
   aplTemaCat(EMP.tema||'');appIdent();
