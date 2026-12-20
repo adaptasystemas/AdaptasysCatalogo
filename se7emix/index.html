@@ -231,7 +231,32 @@ body.cust .pcard .b.w,.pcard .b.w{padding:6px 10px;min-height:36px;font-size:15p
 .corb{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--bd,#d0d5dd);background:transparent;color:inherit;border-radius:99px;padding:4px 10px;font-size:12.5px;cursor:pointer}
 .corb i{width:13px;height:13px;border-radius:50%;border:1px solid #8886;display:inline-block}
 .corb.on{border:2px solid #185FA5;padding:3px 9px;font-weight:700}
-</style></head><body>
+</style>
+<style id="cx-vit">
+.vwr{display:flex;align-items:center;justify-content:space-between;margin:2px 0 8px}
+.vwr span{color:var(--mu);font-size:14px}
+.vwt{display:flex;gap:4px}
+.vwt button{width:38px;height:34px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--mu);display:flex;align-items:center;justify-content:center;padding:0}
+.vwt button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.vwt svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#pl.vw-p .pg{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+#pl.vw-p .pcard{padding:5px}#pl.vw-p .pname{font-size:13px;min-height:2.6em}#pl.vw-p .pimg{height:auto}#pl.vw-p .pprice{font-size:15px}
+#pl.vw-l .pg{grid-template-columns:1fr;gap:8px}
+#pl.vw-l .pcard{display:grid;grid-template-columns:92px minmax(0,1fr);column-gap:12px;align-items:start}
+#pl.vw-l .pimg{grid-row:1/span 9;width:92px;height:92px}
+#pl.vw-l .pcard>*:not(.pimg){grid-column:2}#pl.vw-l .pname{min-height:0;margin-top:0}
+@media(min-width:900px){
+body.cust[data-tab=loja] main{max-width:1200px;padding:12px 28px}
+body.cust .top{max-width:1200px;padding:14px 28px}
+body.cust[data-tab=loja] #pl:not(.vw-p):not(.vw-l) .pg{grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:14px}
+body.cust[data-tab=loja] #pl.vw-p .pg{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+body.cust[data-tab=loja] #pl.vw-l .pg{grid-template-columns:repeat(2,minmax(0,1fr))}
+body.cust[data-tab=loja] .srch{grid-template-columns:2fr 1fr 1fr}
+body.cust[data-tab=loja] .ofr .pcard{flex:0 0 210px;max-width:230px}
+body.cust nav{left:50%;right:auto;width:min(560px,100%);transform:translateX(-50%)}
+}
+</style>
+</head><body>
 <header class="top"><img id="hl" src="logo.png" alt="" onerror="this.style.display='none'"><div class="sp" id="sp" onclick="ficha()"><b></b><small id="sub"></small></div><button class="b s" id="ins" hidden style="padding:6px 10px;font-size:13px" onclick="ip.prompt()">Instalar app</button><button class="b rd" id="lo" hidden onclick="sb.auth.signOut().then(()=>location.reload())">Sair</button><button class="acc" id="shb" onclick="lojaShare()" aria-label="Compartilhar a loja" title="Compartilhar a loja"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg></button><button class="acc" id="acc" hidden onclick="go('eu')" aria-label="Minha conta"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg><i hidden></i></button></header><div id="fic" class="fic" hidden></div>
 <main id="v"></main>
 <nav id="nav"></nav>
@@ -614,7 +639,8 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(atuPen
 addEventListener('load',()=>{try{if(sessionStorage.getItem('atuok')){sessionStorage.removeItem('atuok');setTimeout(()=>toastMsg('✅ App atualizado'),900)}}catch(e){}});
 
 /* ===== VITRINE (estilo catálogo) ===== */
-let cat='',dep='',ord='az',lim=60,SOE=null,SHOWOFF=false;
+let cat='',dep='',ord='az',lim=60,SOE=null,SHOWOFF=false,PCN=0,VW='g';try{VW=localStorage.getItem('mkvw')||'g'}catch(e){}
+const vwSet=v=>{VW=v;try{localStorage.setItem('mkvw',v)}catch(e){}const e=document.getElementById('pl');if(e)e.className='vw-'+v;document.querySelectorAll('.vwt button').forEach(b=>{b.classList.toggle('on',b.dataset.v==v);b.setAttribute('aria-pressed',b.dataset.v==v)})};
 /* Departamento › Categoria: a estrutura vem dos ajustes da loja (EMP.tax) */
 const semC=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().trim();
 const HIDE=()=>EMP.catEsg!==false;
@@ -654,6 +680,7 @@ listHtml=function(){
   const base=S.products.filter(p=>(!dep||(dep=='__of'?ofe(p):dep=='__jc'?jc.includes(p.id):depOf(p)==dep))&&(!cat||(p.c||'SEM CATEGORIA').toUpperCase()==cat)&&kOk(p,t));
   const ord2=(a,b)=>(soldOut(a)-soldOut(b))||(semPreco(a)-semPreco(b))||(ord=='az'?a.n.localeCompare(b.n,'pt-BR'):ord=='za'?b.n.localeCompare(a.n,'pt-BR'):ord=='lo'?a.p-b.p:b.p-a.p);
   const l=base.filter(p=>!(hide&&soldOut(p))).sort(ord2);
+  PCN=l.length;{const e=document.getElementById('pcnt');if(e)e.textContent=PCN+(PCN==1?' produto':' produtos')}
   const off=[];   // sem estoque = nao aparece (nem na busca) quando "Esconder os esgotados" esta ligado; desligado, aparecem no fim da lista como Indisponivel
   if(!l.length&&!off.length)return '<p class="mu">Nenhum produto encontrado.</p>';
   let h='';
@@ -687,7 +714,8 @@ vLoja=function(){
   <select aria-label="Categoria" onchange="cat=this.value;lim=60;$('#pl').innerHTML=listHtml()"><option value="">${dep?'Todas as categorias':'Todos'} (${dep?(dl.find(x=>x[0]==dep)||[0,0])[1]:S.products.filter(visP).length})</option>${catList().map(([c,k])=>`<option value="${esc(c)}" ${cat==c?'selected':''}>${esc(c)} (${k})</option>`).join('')}</select>
   <select aria-label="Ordenar" onchange="ord=this.value;lim=60;$('#pl').innerHTML=listHtml()">${[['az','A-Z'],['za','Z-A'],['lo','Menor preço'],['hi','Maior preço']].map(([v,x])=>`<option value="${v}" ${ord==v?'selected':''}>Ordenar: ${x}</option>`).join('')}</select></div>
   ${HIDE()?'':`<button type="button" class="soeb${soe()?' on':''}" aria-pressed="${soe()}" onclick="soeTog()">${soe()?'✓ ':''}Só com estoque</button>`}
-  ${ofertasHtml()}<div id="pl">${listHtml()}</div>
+  ${ofertasHtml()}${(()=>{const lh=listHtml(),ic={g:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>',p:'<svg viewBox="0 0 24 24"><path d="M4 4h4v4H4zM10 4h4v4h-4zM16 4h4v4h-4zM4 10h4v4H4zM10 10h4v4h-4zM16 10h4v4h-4zM4 16h4v4H4zM10 16h4v4h-4zM16 16h4v4h-4z"/></svg>',l:'<svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>'},nm={g:'Fotos grandes',p:'Fotos pequenas',l:'Lista'};
+    return `<div class="vwr"><span id="pcnt">${PCN} ${PCN==1?'produto':'produtos'}</span><div class="vwt" role="group" aria-label="Tamanho das fotos">${['g','p','l'].map(v=>`<button type="button" data-v="${v}" class="${VW==v?'on':''}" aria-pressed="${VW==v}" aria-label="${nm[v]}" title="${nm[v]}" onclick="vwSet('${v}')">${ic[v]}</button>`).join('')}</div></div><div id="pl" class="vw-${VW}">${lh}</div>`})()}
   
   ${n?`<button class="b cb" onclick="go('cart')">🛒 Ver carrinho · ${n} ${n>1?'itens':'item'} · ${R(total())}</button>`:''}`;
 };
@@ -866,7 +894,7 @@ function mascVer(){mascFecha();try{if(S.products.some(p=>ofe(p)&&!(soe()&&soldOu
 function render(){
   renderNav();
   $('#v').innerHTML=({loja:vLoja,cart:vCart,prod:vProd,cli:vCli,ped:vPed,eu:vEu,meus:vMeus,cfg:vCfg,cx:vCaixa})[tab]();
-  window.scrollTo(0,0);try{mascDesenha()}catch(e){}
+  document.body.dataset.tab=tab;window.scrollTo(0,0);try{mascDesenha()}catch(e){}
 }
 let pf='novo';
 vPed=function(){
