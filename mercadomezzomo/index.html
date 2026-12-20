@@ -155,7 +155,7 @@ button.d{border:0;border-radius:10px;padding:9px 12px;background:transparent;col
 button.d:hover{background:#c0392b1a}
 .q{background:var(--ac2);border-radius:14px;padding:3px;gap:4px}
 .q button{width:38px;height:38px;border:0;border-radius:11px;background:var(--card);color:var(--ac);font-size:20px;font-weight:800;box-shadow:0 1px 3px #0002;cursor:pointer}
-.q b{min-width:26px;text-align:center}
+.q b{min-width:26px;text-align:center;color:var(--ac)}
 .card,.pcard{border-radius:14px;box-shadow:0 1px 3px #0000000d}
 input,select,textarea{border-radius:10px;border:1.5px solid var(--bd)}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 3px #1a6ae033}
@@ -217,7 +217,7 @@ body.cust .pcard .b.w,.pcard .b.w{padding:6px 10px;min-height:36px;font-size:15p
 .pcard{gap:3px;padding:7px}.pname{font-size:15px;font-weight:600;min-height:2.5em;margin-top:4px}
 .pprice{font-size:21px;font-weight:700}.pcard .prow{margin-top:auto;padding-top:2px;min-height:44px;align-items:flex-end}
 .pcard .low{min-height:0;font-size:13px}
-.pcard .b.w,.pcard .q{margin-top:6px;min-height:44px;height:44px}
+.pcard .b.w,.pcard .q{margin-top:6px;min-height:48px;height:48px}.pcard .q button{width:44px;height:40px;font-size:24px}.q b{font-size:19px}
 .pini{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;background:#EEF3FF;color:#1E4FD8;font:500 44px/1 system-ui,sans-serif}.pini small{font-size:12px;margin-top:4px;font-weight:400}
 .ofs{font-size:15px}
 .wa{width:auto;min-width:44px;height:44px;padding:0 9px;box-sizing:border-box;border-radius:22px;display:flex;align-items:center;justify-content:center;opacity:.97;text-decoration:none}.wa svg{width:26px;height:26px;flex:none}.wa[hidden]{display:none}.wa .wt{max-width:0;overflow:hidden;white-space:nowrap;font-weight:700;font-size:14px;color:#fff;transition:max-width .6s ease,margin .6s ease}.wa.ex{padding-right:14px}.wa.ex .wt{max-width:130px;margin-left:7px}@media(prefers-reduced-motion:reduce){.wa .wt{transition:none}}
@@ -274,6 +274,21 @@ html[data-eplz] .mfx{box-shadow:0 0 0 3px #ffd166,0 0 14px 2px rgba(255,209,102,
 @media(min-width:900px){html[data-ep] .top{padding-left:max(28px,calc((100% - 1200px)/2 + 28px));padding-right:max(28px,calc((100% - 1200px)/2 + 28px))}}
 </style>
 <style id="ps-css">.pdsh{flex:none;width:54px;padding:0!important;display:flex;align-items:center;justify-content:center;border-radius:10px}</style>
+<style id="lg-css">
+.lgb{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;min-width:44px;height:36px;font:700 16px inherit;font-family:inherit;cursor:pointer}
+#lgp{margin:0 0 10px}.lgbox{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:10px}
+.lgl{display:flex;align-items:center;gap:10px;font-size:17px}.lgl input{width:26px;height:26px}.lgr{display:flex;align-items:center;gap:10px}.lgr input{flex:1;height:34px}.lgv{min-width:46px;text-align:right;font-size:16px}
+html.lg .pname,html.lg #pl .pname{font-size:calc(15px*var(--lg));line-height:1.2}
+html.lg .pprice,html.lg #pl .pprice{font-size:calc(21px*var(--lg))}
+html.lg .pcard .b.w,html.lg .pcard .q{height:calc(48px*var(--lg));min-height:calc(48px*var(--lg));font-size:calc(17px*var(--lg))}
+html.lg .q button,html.lg .pcard .q button{width:calc(44px*var(--lg));height:calc(40px*var(--lg));font-size:calc(26px*var(--lg))}
+html.lg .q b{font-size:calc(22px*var(--lg));min-width:calc(26px*var(--lg))}
+html.lg .pcard .pde,html.lg .pcard .low{font-size:calc(13px*var(--lg))}
+html.lg .cb{font-size:calc(16px*var(--lg));padding:calc(12px*var(--lg)) 10px;line-height:1.3;min-height:calc(50px*var(--lg))}
+html.lg nav button{font-size:calc(12px*var(--lg))}
+html.lg .b.w{font-size:calc(17px*var(--lg))}
+html.lg main{padding-bottom:calc(150px*var(--lg))}
+</style>
 </head><body>
 <header class="top"><img id="hl" src="logo.png" alt="" onerror="this.style.display='none'"><div class="sp" id="sp" onclick="ficha()"><b></b><small id="sub"></small></div><button class="b s" id="ins" hidden style="padding:6px 10px;font-size:13px" onclick="ip.prompt()">Instalar app</button><button class="b rd" id="lo" hidden onclick="sb.auth.signOut().then(()=>location.reload())">Sair</button><button class="acc" id="shb" onclick="lojaShare()" aria-label="Compartilhar a loja" title="Compartilhar a loja"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg></button><button class="acc" id="acc" hidden onclick="go('eu')" aria-label="Minha conta"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg><i hidden></i></button></header><div id="fic" class="fic" hidden></div>
 <main id="v"></main>
@@ -720,6 +735,11 @@ addEventListener('load',()=>{try{if(sessionStorage.getItem('atuok')){sessionStor
 
 /* ===== VITRINE (estilo catálogo) ===== */
 let cat='',dep='',ord='az',lim=60,SOE=null,SHOWOFF=false,PCN=0,VW='g';try{VW=localStorage.getItem('mkvw')||'g'}catch(e){}
+let LG={on:0,s:130};try{const j=JSON.parse(localStorage.getItem('mklg')||'null');if(j&&typeof j=='object')LG={on:j.on?1:0,s:Math.min(170,Math.max(110,+j.s||130))}}catch(e){}
+function lgApl(){const h=document.documentElement;h.classList.toggle('lg',!!LG.on);h.style.setProperty('--lg',(LG.on?LG.s:100)/100);try{localStorage.setItem('mklg',JSON.stringify(LG))}catch(e){}}
+function lgHtml(){return `<div class="lgbox"><label class="lgl"><input type="checkbox" ${LG.on?'checked':''} onchange="LG.on=this.checked?1:0;lgApl()"> <b>Letra grande</b></label><div class="lgr"><span style="font-size:14px">A</span><input type="range" min="110" max="170" step="10" value="${LG.s}" aria-label="Tamanho da letra" oninput="LG.s=+this.value;LG.on=1;const c=this.closest('.lgbox').querySelector('input[type=checkbox]');if(c)c.checked=true;lgApl();this.closest('.lgbox').querySelector('.lgv').textContent=LG.s+'%'"><span style="font-size:26px">A</span><b class="lgv">${LG.s}%</b></div></div>`}
+function lgTg(){const p=document.getElementById('lgp');if(p)p.hidden=!p.hidden}
+lgApl();
 const vwSet=v=>{VW=v;try{localStorage.setItem('mkvw',v)}catch(e){}const e=document.getElementById('pl');if(e)e.className='vw-'+v;document.querySelectorAll('.vwt button').forEach(b=>{b.classList.toggle('on',b.dataset.v==v);b.setAttribute('aria-pressed',b.dataset.v==v)})};
 /* Departamento › Categoria: a estrutura vem dos ajustes da loja (EMP.tax) */
 const semC=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().trim();
@@ -795,7 +815,7 @@ vLoja=function(){
   <select aria-label="Ordenar" onchange="ord=this.value;lim=60;$('#pl').innerHTML=listHtml()">${[['az','A-Z'],['za','Z-A'],['lo','Menor preço'],['hi','Maior preço']].map(([v,x])=>`<option value="${v}" ${ord==v?'selected':''}>Ordenar: ${x}</option>`).join('')}</select></div>
   ${HIDE()?'':`<button type="button" class="soeb${soe()?' on':''}" aria-pressed="${soe()}" onclick="soeTog()">${soe()?'✓ ':''}Só com estoque</button>`}
   ${ofertasHtml()}${(()=>{const lh=listHtml(),ic={g:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>',p:'<svg viewBox="0 0 24 24"><path d="M4 4h4v4H4zM10 4h4v4h-4zM16 4h4v4h-4zM4 10h4v4H4zM10 10h4v4h-4zM16 10h4v4h-4zM4 16h4v4H4zM10 16h4v4h-4zM16 16h4v4h-4z"/></svg>',l:'<svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>'},nm={g:'Fotos grandes',p:'Fotos pequenas',l:'Lista'};
-    return `<div class="vwr"><span id="pcnt">${PCN} ${PCN==1?'produto':'produtos'}</span><div class="vwt" role="group" aria-label="Tamanho das fotos">${['g','p','l'].map(v=>`<button type="button" data-v="${v}" class="${VW==v?'on':''}" aria-pressed="${VW==v}" aria-label="${nm[v]}" title="${nm[v]}" onclick="vwSet('${v}')">${ic[v]}</button>`).join('')}</div></div><div id="pl" class="vw-${VW}">${lh}</div>`})()}
+    return `<div class="vwr"><span id="pcnt">${PCN} ${PCN==1?'produto':'produtos'}</span><div style="display:flex;gap:8px;align-items:center"><button type="button" class="lgb" onclick="lgTg()" aria-label="Tamanho da letra" title="Tamanho da letra">Aa</button><div class="vwt" role="group" aria-label="Tamanho das fotos">${['g','p','l'].map(v=>`<button type="button" data-v="${v}" class="${VW==v?'on':''}" aria-pressed="${VW==v}" aria-label="${nm[v]}" title="${nm[v]}" onclick="vwSet('${v}')">${ic[v]}</button>`).join('')}</div></div></div><div id="lgp" hidden>${lgHtml()}</div><div id="pl" class="vw-${VW}">${lh}</div>`})()}
   
   ${n?`<button class="b cb" onclick="go('cart')">🛒 Ver carrinho · ${n} ${n>1?'itens':'item'} · ${R(total())}</button>`:''}`;
 };
