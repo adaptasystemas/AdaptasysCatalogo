@@ -383,7 +383,7 @@ try{S=Object.assign(S,JSON.parse(localStorage.getItem('mk')||'{}'))}catch(e){}
 const SEED=[{id:'a1',n:'Arroz 5kg',p:28.9,u:'un'},{id:'a2',n:'Feijão carioca 1kg',p:8.5,u:'un'},{id:'a3',n:'Banana prata',p:6.9,u:'kg'},{id:'a4',n:'Leite integral 1L',p:5.2,u:'un'}];
 /* ===== SUPABASE: cole aqui os dados do seu projeto (Project Settings > API) ===== */
 const MO=window.MO_CFG||{}, SB_URL=MO.sbUrl||'', SB_KEY=MO.sbKey||'';  /* config.js: Supabase DESTA empresa */
-const INSTALL_OBRIGATORIO=true; /* true = o cliente precisa instalar o app (celular); false = só sugere e deixa continuar */
+const INSTALL_OBRIGATORIO=false; /* true = o cliente precisa instalar o app (celular); false = só sugere e deixa continuar */
 const ZAP=''; /* WhatsApp da loja: só números com DDD. Ex.: '93999999999' */
 const sb=(window.supabase&&SB_URL.startsWith('http'))?window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}}):null;
 if(!SB_URL.startsWith('http'))addEventListener('DOMContentLoaded',()=>{const d=document.createElement('div');d.style.cssText='background:#C9302C;color:#fff;padding:12px 16px;font:600 15px/1.4 system-ui,sans-serif;text-align:center;position:sticky;top:0;z-index:9999';d.textContent='Site ainda não configurado: preencha o arquivo config.js com a Project URL e a chave anon do Supabase da loja.';document.body.prepend(d)});
@@ -1765,7 +1765,7 @@ function iosGuia(){
 }
 function needInstall(){
   if(APP!='cliente'||!isAndroid||isStandalone())return false;   // iPhone: entra direto na loja; a faixa (iosFaixa) oferece o ícone
-  if(!INSTALL_OBRIGATORIO&&sessionStorage.getItem('noinst'))return false;
+  if(!INSTALL_OBRIGATORIO)try{if(sessionStorage.getItem('noinst')||Date.now()-(+localStorage.getItem('noinstT')||0)<15*864e5)return false}catch(e){}   // escolheu o navegador: pergunta de novo só depois de 15 dias
   return true;
 }
 function gateHtml(){
@@ -1777,7 +1777,7 @@ function gateHtml(){
   else if(!gateManual)body='<p class="mu">Preparando a instalação…</p>';
   else body='<ol class="gs"><li>Toque no menu do navegador: '+icMenu('v')+' ou '+icMenu('l')+'</li><li>Toque em <b>Instalar app</b> (ou <b>Adicionar à tela inicial</b>, <b>Adicionar página a</b>)</li><li>Confirme e abra o app pelo ícone</li></ol>';
   const soft=!INSTALL_OBRIGATORIO||inst;
-  return `<div class="gbox"><img src="${EMP.logo||'logo.png'}" alt=""><h2>Instale o app ${esc(EMP.n)}</h2><p>Peça mais rápido, acompanhe seus pedidos e fique sempre logado. Leva 10 segundos e não ocupa espaço.</p>${body}${soft?'<button class="d" style="margin-top:8px" onclick="closeGate()">Continuar no navegador</button>':''}</div>`;
+  return `<div class="gbox"><img src="${EMP.logo||'logo.png'}" alt=""><h2>Instale o app ${esc(EMP.n)}</h2><p>Peça mais rápido, acompanhe seus pedidos e fique sempre logado. Leva 10 segundos e não ocupa espaço.</p>${body}${soft?'<button class="b s w" style="font-size:17px;padding:15px;margin-top:10px" onclick="closeGate()">Continuar no navegador</button>':''}</div>`;
 }
 function drawGate(){const g=$('#gate');if(g)g.innerHTML=gateHtml()}
 function showGate(){
@@ -1787,7 +1787,7 @@ function showGate(){
   addEventListener('beforeinstallprompt',()=>setTimeout(drawGate,0));
   addEventListener('appinstalled',()=>{try{localStorage.setItem('mkInst','1')}catch(e){}drawGate()});
 }
-function closeGate(){try{sessionStorage.setItem('noinst','1')}catch(e){}const g=$('#gate');if(g)g.remove();document.body.style.overflow=''}
+function closeGate(){try{sessionStorage.setItem('noinst','1');localStorage.setItem('noinstT',Date.now())}catch(e){}const g=$('#gate');if(g)g.remove();document.body.style.overflow=''}
 async function doInstall(){
   if(!ip)return;
   ip.prompt();
