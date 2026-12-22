@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR" data-app="cliente"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><script>if(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1))document.querySelector("meta[name=viewport]").content+=", maximum-scale=1"</script>
 <meta name="appv" content="2026.11.30-3">
 <title>SE7EMIX MERCADO E VARIEDADES</title><meta name="description" content="Faça seu pedido pelo app, com entrega e retirada."><meta property="og:type" content="website"><meta property="og:site_name" content="SE7EMIX MERCADO E VARIEDADES"><meta property="og:title" content="SE7EMIX MERCADO E VARIEDADES"><meta property="og:description" content="Faça seu pedido pelo app, com entrega e retirada."><meta property="og:url" content="https://sistemamercado.adaptasystemas.workers.dev/se7emix/"><meta property="og:image" content="https://sistemamercado.adaptasystemas.workers.dev/se7emix/og-image.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mercado"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#0b3d91"><link rel="icon" href="favicon-64.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -113,8 +113,12 @@ input[type=range]{padding:0;border:0;background:none}
 .acc[hidden]{display:none}.acc svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .acc.on{background:var(--ac);color:#fff}.acc.on svg{stroke:#fff}
 .acc i{position:absolute;top:-1px;right:-1px;width:12px;height:12px;border-radius:50%;background:#25a244;border:2px solid var(--bg)}.acc i[hidden]{display:none}
+#iosf{display:flex;align-items:center;gap:8px;max-width:720px;margin:0 auto 4px;width:calc(100% - 28px);background:var(--ac2);color:var(--ac);border-radius:12px;padding:8px 6px 8px 12px;font-size:14.5px;font-weight:600;line-height:1.25}#iosf span{flex:1}#iosf .b{flex:none;min-height:40px;padding:0 14px;font-size:15px}.ifx{border:0;background:none;color:inherit;font-size:17px;width:36px;height:40px;flex:none}
+#iosg{position:fixed;inset:0;z-index:200;background:#0009;display:flex;padding:calc(16px + env(safe-area-inset-top,0px)) 16px 16px;overflow:auto}
+.ist{list-style:none;margin:10px 0 0;padding:0;text-align:left}.ist li{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-top:1px solid var(--bd);font-size:17px;line-height:1.35}.ist i{flex:none;width:30px;height:30px;border-radius:50%;background:var(--ac);color:#fff;font-style:normal;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:15px}.ist small{display:block;color:var(--mu);font-size:14px;margin-top:3px}
+.icm{display:inline-flex;align-items:center;justify-content:center;width:36px;height:32px;border-radius:9px;background:var(--ac2);color:var(--ac);vertical-align:middle}.icm svg{vertical-align:0!important}
 #gate{position:fixed;inset:0;z-index:200;background:linear-gradient(160deg,#0b3d91,#1f9fe6);display:flex;align-items:center;justify-content:center;padding:calc(18px + env(safe-area-inset-top,0px)) 18px calc(18px + env(safe-area-inset-bottom,0px));overflow:auto}
-.gbox{background:var(--card);color:var(--tx);border-radius:18px;padding:22px 18px;max-width:420px;width:100%;text-align:center;box-shadow:0 10px 40px #0006}
+.gbox{margin:auto;background:var(--card);color:var(--tx);border-radius:18px;padding:22px 18px;max-width:420px;width:100%;text-align:center;box-shadow:0 10px 40px #0006}
 .gbox img{width:auto;height:auto;max-width:260px;max-height:130px;min-height:84px;object-fit:contain;margin:4px auto 6px}.gbox h2{margin:10px 0 6px}
 .gs{text-align:left;padding-left:22px;line-height:1.6}.gs li{margin-bottom:8px}
 .garrow{font-size:34px;line-height:1;animation:gb .9s infinite alternate}
@@ -845,7 +849,7 @@ const perfilOk=m=>!!(m&&m.n&&digits(m.t).length>=10&&m.rua&&m.num&&m.bai&&m.cid)
 const bloqueado=()=>CADASTRO_OBRIGATORIO&&CFG&&!!sb&&!perfilOk(me);
 const faltaPerfil=m=>{m=m||{};const f=[];if(!m.n)f.push('nome');if(digits(m.t).length<10)f.push('WhatsApp com DDD');if(!m.rua)f.push('rua');if(!m.num)f.push('número da casa (ou S/N)');if(!m.bai)f.push('bairro');if(!m.cid)f.push('cidade');return f};
 const wz=i=>{$('#aw').hidden=!i.value.includes('@')};
-const instTip='<p class="mu">Para instalar o app: no Android toque em "Instalar app" no topo; no iPhone toque em Compartilhar e depois em Adicionar à Tela de Início.</p>';
+const instTip='<p class="mu">Para instalar o app: no Android toque em "Instalar app" no topo; no iPhone toque no botão abaixo.</p>';
 const locBtn=`<button class="b w gpsb" onclick="gpsRapido()">📍 Usar minha localização</button><p class="mu" style="margin:6px 0 0;font-size:13px">Preenche a rua e o bairro sozinho. Você só confere e digita o número.</p>
 <label>Ou busque sua rua</label><input id="busc" placeholder="Digite o nome da rua ou do bairro" autocomplete="off" oninput="buscaRua(this.value)"><div id="busl"></div>
 <button class="b s w" id="mbtn" style="margin-top:8px" onclick="mapaAbre()">🗺️ Ajustar no mapa (opcional)</button><div id="mapa" class="mapa" hidden></div>`;
@@ -1062,6 +1066,7 @@ async function init(){
   CUST=true;tab='loja';me=null;document.body.classList.add('cust');
   const ipr=await ipRetorno();
   if(!ipr&&needInstall())showGate();
+  iosFaixa();
   await loadCfg();applyEmp();if(tel()){const w=$('#wa');w.href='https://wa.me/'+waNum(tel());w.hidden=false;try{if(!sessionStorage.getItem('waV')){sessionStorage.setItem('waV','1');w.classList.add('ex');setTimeout(()=>w.classList.remove('ex'),4500)}}catch(e){}}
   render();await loadProducts();if(user)await loadMe();if(user&&me)loadMF().then(()=>{if(tab=='eu'||tab=='cart'||tab=='loja')render()});if(user&&me)loadMeus().then(()=>{if(tab=='loja')render()});
   // o cliente pode olhar os produtos e montar o carrinho antes do cadastro; o cadastro é pedido ao enviar o pedido
@@ -1522,7 +1527,7 @@ function vEu(){
   if(ENT.p==0&&!googleOn())ENT.p=1;
   if(ENT.p==0)return bem+`<div class="card"><h2>${bem?'Como quer entrar?':'Bem-vindo ao '+esc(EMP.n)}</h2><p class="mu" style="margin:0 0 12px">Para pedir, escolha uma opção. Leva menos de 1 minuto e não tem senha.</p>
     <button class="opc sel" onclick="entIr(1)"><span class="ic">🆕</span><span><b>Sou novo aqui</b><small>Criar meu cadastro</small></span></button>
-    ${googleOn()?`<button class="opc" onclick="googleEntrar()"><span class="ic">${GSVG}</span><span><b>Já tenho cadastro</b><small>Entrar com Google e recuperar tudo</small></span></button>`:''}</div>${isStandalone()?'':instTip}`;
+    ${googleOn()?`<button class="opc" onclick="googleEntrar()"><span class="ic">${GSVG}</span><span><b>Já tenho cadastro</b><small>Entrar com Google e recuperar tudo</small></span></button>`:''}</div>${isStandalone()?'':isIOS?'<button class="b s w" onclick="iosGuia()">📲 Colocar a loja na tela do iPhone</button>':instTip}`;
   if(ENT.p==1)return topo(1)+`<div class="ptit">Passo 1 de 2 · Quem é você?</div><div class="card"><div class="pbig" style="margin-top:0">Só duas informações</div>
     <label>Seu nome *</label><input id="an" autocomplete="name" value="${esc(ENT.n)}">
     <label>Seu WhatsApp com DDD *</label><input id="at" type="tel" inputmode="tel" autocomplete="tel" placeholder="(93) 99999-9999" value="${esc(ENT.t)}">
@@ -1735,21 +1740,43 @@ const UA=navigator.userAgent,isIOS=/iPhone|iPad|iPod/.test(UA)||(navigator.platf
 const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
 let gateManual=false;
 const SHARE_SVG='<svg viewBox="0 0 24 24" width="20" height="20" style="vertical-align:-4px" fill="none" stroke="#0a84ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
+const icMenu=t=>'<span class="icm"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">'+(t=='l'?'<path d="M4 7h16M4 12h16M4 17h16"/>':t=='v'?'<path d="M12 5v.01M12 12v.01M12 19v.01"/>':'<path d="M5 12h.01M12 12h.01M19 12h.01"/>')+'</svg></span>';
+/* iPhone: a Apple não deixa instalar por botão. A loja abre direto e uma faixa mostra o caminho (muda conforme o navegador e a versão) */
+function iosFaixa(){
+  if(!isIOS||APP!='cliente'||isStandalone()||$('#iosf'))return;
+  try{if(Date.now()-(+localStorage.getItem('iosfX')||0)<15*864e5)return}catch(e){}
+  const d=document.createElement('div');d.id='iosf';d.innerHTML='<span>📲 Deixe a loja na tela do seu iPhone</span><button class="b" onclick="iosGuia()">Adicionar</button><button class="ifx" onclick="iosFaixaX()" aria-label="Fechar">✕</button>';
+  $('#v').before(d);
+}
+function iosFaixaX(){try{localStorage.setItem('iosfX',Date.now())}catch(e){}const d=$('#iosf');if(d)d.remove()}
+function iosPassos(){
+  const share='<span class="icm">'+SHARE_SVG+'</span>',v=+((/Version\/(\d+)/.exec(UA)||[])[1]||0),
+    add='<b>Adicionar à Tela de Início</b><small>Role a lista para baixo. Se não aparecer, toque em <b>Ver mais</b>.</small>',fim='<b>Adicionar</b><small>Fica no alto da tela, à direita. Pronto!</small>';
+  if(/FxiOS|EdgiOS/.test(UA))return ['Toque no menu '+icMenu('l')+' ou '+icMenu('h'),'Toque em <b>Compartilhar</b> '+share,add,fim];
+  if(/CriOS/.test(UA))return ['Toque em '+share+'<small>Fica ao lado do endereço do site.</small>',add,fim];
+  if(v&&v<26)return ['Toque em '+share+'<small>Fica na barra do Safari.</small>',add,fim];
+  return ['Toque em '+icMenu('h')+' ou '+icMenu('l')+'<small>Fica na barra do endereço do site. Se já aparecer '+share+', toque nele e pule o passo 2.</small>','Toque em <b>Compartilhar</b> '+share,add,fim];
+}
+function iosGuia(){
+  if($('#iosg'))return;const g=document.createElement('div');g.id='iosg';g.onclick=e=>{if(e.target===g)g.remove()};
+  g.innerHTML='<div class="gbox">'+(inApp?'<h2>Abra no Safari</h2><p>Você abriu a loja dentro de outro aplicativo. Copie o link e cole no <b>Safari</b> para colocar o ícone na tela.</p><button class="b w" onclick="copyLink()">📋 Copiar o link</button>'
+    :'<h2>Coloque a loja na tela</h2><ol class="ist">'+iosPassos().map((t,i)=>'<li><i>'+(i+1)+'</i><div>'+t+'</div></li>').join('')+'</ol>')+'<button class="b s w" style="margin-top:10px" onclick="$(\'#iosg\').remove()">Entendi</button></div>';
+  document.body.appendChild(g);
+}
 function needInstall(){
-  if(APP!='cliente'||!(isIOS||isAndroid)||isStandalone())return false;
+  if(APP!='cliente'||!isAndroid||isStandalone())return false;   // iPhone: entra direto na loja; a faixa (iosFaixa) oferece o ícone
   if(!INSTALL_OBRIGATORIO&&sessionStorage.getItem('noinst'))return false;
   return true;
 }
 function gateHtml(){
-  const inst=localStorage.getItem('mkInst'),br=isIOS?'Safari':'Chrome';
+  const inst=localStorage.getItem('mkInst'),br='Chrome';
   let body;
   if(inApp)body=`<p>Você abriu o link dentro de outro aplicativo, e ali não dá para instalar. Abra no <b>${br}</b>.</p><button class="b w" onclick="copyLink()">📋 Copiar o link</button><p class="mu">Cole o link no ${br} e siga os passos.</p>`;
-  else if(inst&&!isIOS)body='<p><b>✅ App instalado!</b><br>Abra o app pelo ícone <b>Mercado</b> na tela inicial do celular.</p>';
-  else if(isIOS)body=`<ol class="gs"><li>Toque em <b>Compartilhar</b> ${SHARE_SVG}<br><span class="mu">(no iPhone fica na barra de baixo; no iPad, no topo)</span></li><li>Role e toque em <b>Adicionar à Tela de Início</b> ➕</li><li>Toque em <b>Adicionar</b> e abra o app pelo ícone</li></ol><div class="garrow">⬇</div>`;
+  else if(inst)body='<p><b>✅ App instalado!</b><br>Abra o app pelo ícone <b>Mercado</b> na tela inicial do celular.</p>';
   else if(ip)body='<button class="b w" style="font-size:18px;padding:16px" onclick="doInstall()">📲 Instalar o app agora</button>';
   else if(!gateManual)body='<p class="mu">Preparando a instalação…</p>';
-  else body='<ol class="gs"><li>Toque no menu <b>⋮</b> do navegador</li><li>Toque em <b>Instalar app</b> (ou <b>Adicionar à tela inicial</b>)</li><li>Confirme e abra o app pelo ícone</li></ol>';
-  const soft=!INSTALL_OBRIGATORIO||(inst&&!isIOS);
+  else body='<ol class="gs"><li>Toque no menu do navegador: '+icMenu('v')+' ou '+icMenu('l')+'</li><li>Toque em <b>Instalar app</b> (ou <b>Adicionar à tela inicial</b>, <b>Adicionar página a</b>)</li><li>Confirme e abra o app pelo ícone</li></ol>';
+  const soft=!INSTALL_OBRIGATORIO||inst;
   return `<div class="gbox"><img src="${EMP.logo||'logo.png'}" alt=""><h2>Instale o app ${esc(EMP.n)}</h2><p>Peça mais rápido, acompanhe seus pedidos e fique sempre logado. Leva 10 segundos e não ocupa espaço.</p>${body}${soft?'<button class="d" style="margin-top:8px" onclick="closeGate()">Continuar no navegador</button>':''}</div>`;
 }
 function drawGate(){const g=$('#gate');if(g)g.innerHTML=gateHtml()}
