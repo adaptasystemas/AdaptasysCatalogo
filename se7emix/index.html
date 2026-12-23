@@ -1031,11 +1031,17 @@ printO=function(id){
   window.print();
 };
 /* avisa pedido novo: confere a cada 20 s */
-let knownO=null;
+let knownO=null,POCUR='',POFULL=0,ESCUR='',ESFULL=0,ESMUD=0;
 async function pollOrders(){
   if(!logged||busy||printing)return;
-  const {data,error}=await sb.from('orders').select('data');
+  /* baixa só os pedidos que mudaram; a lista completa a cada 10 min (pega pedido apagado) */
+  const cheia=!POCUR||Date.now()-POFULL>6e5;let data,error;
+  if(cheia)({data,error}=await sb.from('orders').select('data,updated_at'));
+  else{const r=await sb.from('orders').select('data,updated_at').gte('updated_at',new Date(Date.parse(POCUR)-5000).toISOString());error=r.error;
+    if(r.data){const nv=r.data.filter(x=>x.data),ids=new Set(nv.map(x=>x.data.id));data=S.orders.filter(o=>!ids.has(o.id)&&snap.orders&&snap.orders[o.id]!==undefined).map(o=>({data:JSON.parse(snap.orders[o.id])})).concat(nv)}}
   if(error||!data||busy)return;
+  if(cheia){POFULL=Date.now();if(!POCUR)POCUR=new Date(Date.now()-864e5).toISOString()}
+  data.forEach(r=>{if(r.updated_at&&Date.parse(r.updated_at)>Date.parse(POCUR))POCUR=r.updated_at});
   const sc=await syncStock();
   const sn=snap.orders||{};
   const L=data.map(r=>r.data).map(x=>{const l=S.orders.find(y=>y.id==x.id);return(l&&sn[x.id]!==undefined&&sn[x.id]!==JSON.stringify(l))?l:x});
@@ -1815,8 +1821,11 @@ function stkAdj(o,sign){
   (o.items||[]).forEach(i=>{const p=S.products.find(x=>x.id==i.pid),s=p&&stockOf(p);if(p&&s!==null)p.est=Math.max(0,s+sign*i.q)});
 }
 async function syncStock(){
-  const {data,error}=await sb.from('products').select('id,est:data->est');
+  const cheia=!ESCUR||Date.now()-ESFULL>36e5;let q=sb.from('products').select('id,est:data->est,updated_at');if(!cheia)q=Date.now()-ESMUD<120000?q.gte('updated_at',new Date(Date.parse(ESCUR)-5000).toISOString()):q.gt('updated_at',ESCUR);
+  const {data,error}=await q;
   if(error||!data||busy)return false;
+  if(cheia){ESFULL=Date.now();if(!ESCUR)ESCUR=new Date(Date.now()-864e5).toISOString()}
+  data.forEach(r=>{if(r.updated_at&&Date.parse(r.updated_at)>Date.parse(ESCUR)){ESCUR=r.updated_at;ESMUD=Date.now()}});
   let ch=false;
   data.forEach(r=>{
     const p=S.products.find(x=>x.id==r.id);if(!p)return;
