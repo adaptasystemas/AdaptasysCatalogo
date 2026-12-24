@@ -627,11 +627,11 @@ async function fotoBusca(){const ids=[...FPN].filter(i=>FOT[i]===undefined);FPN.
     for(const x of r.data||[]){FOT[x.id]=x.img||'';const p=PMAP.get(x.id);sv.push({id:x.id,img:x.img||'',fv:(p&&p.fv)||'',t:Date.now()});document.querySelectorAll('img[data-fid="'+x.id+'"]').forEach(im=>{if(x.img){im.src=x.img;im.style.opacity=1}else im.remove()})}FC.put(sv)}}
 const fotoImg=(p,cls,alt)=>{const f=fotoDe(p);return f?`<img${cls?` class="${cls}"`:''} alt="${alt||''}" src="${f}">`:f===null?`<img${cls?` class="${cls}"`:''} alt="${alt||''}" data-fid="${p.id}" style="opacity:0;transition:opacity .2s" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==">`:''};
 /* lista de produtos guardada no celular: abre na hora com o que ja tem e depois so baixa o que mudou */
-const PCK='prod:'+SB_URL;let PRST=false,PSV=0;
+const PCK='prod:'+SB_URL;let PRST=false,PSV=0,DCUR='';
 function pcDb(){return new Promise((ok,no)=>{const r=indexedDB.open('adaptasys-cat',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
 async function pcLer(){try{const d=await pcDb(),c=await new Promise((ok,no)=>{const q=d.transaction('kv').objectStore('kv').get(PCK);q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
-  if(c&&c.v==1&&Array.isArray(c.rows)&&c.rows.length&&c.cur&&!PMAP.size){PMAP=new Map(c.rows);PCUR=c.cur;PFULL=c.full||0;S.products=[...PMAP.values()].filter(vende);loc();if(CUST&&tab=='loja'&&!document.querySelector('#v input:focus'))render()}}catch(e){}}
-async function pcGrava(){if(Date.now()-PSV<3000||!PCUR)return;PSV=Date.now();try{const d=await pcDb();const t=d.transaction('kv','readwrite');t.objectStore('kv').put({v:1,rows:[...PMAP.entries()],cur:PCUR,full:PFULL},PCK)}catch(e){}}
+  if(c&&c.v==1&&Array.isArray(c.rows)&&c.rows.length&&c.cur&&!PMAP.size){PMAP=new Map(c.rows);PCUR=c.cur;PFULL=c.full||0;DCUR=c.dc||'';S.products=[...PMAP.values()].filter(vende);loc();if(CUST&&tab=='loja'&&!document.querySelector('#v input:focus'))render()}}catch(e){}}
+async function pcGrava(){if(Date.now()-PSV<3000||!PCUR)return;PSV=Date.now();try{const d=await pcDb();const t=d.transaction('kv','readwrite');t.objectStore('kv').put({v:1,rows:[...PMAP.entries()],cur:PCUR,full:PFULL,dc:DCUR},PCK)}catch(e){}}
 /* sem preço e sem estoque (cadastro antigo, ainda não ajustado): fica só na Gestão; não aparece nem é baixado no catálogo */
 const parado=p=>!(+p.p>0)&&!p.livre&&p.est!=null&&p.est!==''&&!(+p.est>0);
 const vende=p=>p&&!p.ina&&!p.ocat&&!parado(p);
@@ -640,7 +640,11 @@ async function loadProducts(){
   if(!sb||PBUSY)return;PBUSY=true;
   try{
     if(!PRST){PRST=true;await Promise.race([pcLer(),new Promise(r=>setTimeout(r,2000))])}
-    const full=!PCUR||Date.now()-PFULL>864e5;let rows=[],i=0,topo='';   // lista completa so 1x por dia (pega produtos apagados); no resto do tempo baixa so o que mudou
+    /* baixa so o que mudou e tira so o que foi apagado (tabela produtos_apagados). Lista completa: na 1a vez e 1x por mes; sem a tabela (SQL nao rodado), 1x por dia */
+    const idade=Date.now()-PFULL;let ap=null;
+    if(PCUR&&DCUR&&idade<30*864e5){const a=await sb.from('produtos_apagados').select('id,em').gt('em',DCUR).order('em').limit(1000);if(!a.error&&a.data&&a.data.length<1000)ap=a.data}
+    const full=!PCUR||idade>(ap?30*864e5:864e5);let rows=[],i=0,topo='',dm='';
+    if(full){const a=await sb.from('produtos_apagados').select('em').order('em',{ascending:false}).limit(1);if(!a.error)dm=(a.data&&a.data[0]&&a.data[0].em)||'2000-01-01T00:00:00+00:00'}
     if(full&&PFILOK){const t=await sb.from('products').select('updated_at').order('updated_at',{ascending:false,nullsFirst:false}).limit(1);topo=(!t.error&&t.data&&t.data[0]&&t.data[0].updated_at)||''}   // marcador antes de ler: o resto vem depois como mudança
     for(;;){
       let q=sb.from(PLEVE?'products_leve':'products').select('id,data,updated_at').order(full?'id':'updated_at').range(i,i+999);
@@ -650,7 +654,8 @@ async function loadProducts(){
       if(full&&i==0&&!PMAP.size&&rows.length){rows.forEach(x=>{if(x.data)PMAP.set(x.id,x.data)});S.products=[...PMAP.values()].filter(vende);if(CUST&&tab=='loja')render()}   // primeira parte já aparece
       if(!r.data||r.data.length<1000||rows.length>200000)break;i+=1000;
     }
-    if(full){PMAP=new Map();PFULL=Date.now()}
+    if(full){PMAP=new Map();PFULL=Date.now();DCUR=dm}
+    else if(ap)for(const a of ap){PMAP.delete(a.id);DCUR=a.em}
     for(const r of rows){if(r.data){PMAP.set(r.id,r.data);delete FOT[r.id]}if(r.updated_at&&r.updated_at>PCUR)PCUR=r.updated_at}
     if(topo&&topo>PCUR)PCUR=topo;
     S.products=[...PMAP.values()].filter(vende);loc();pcGrava();
