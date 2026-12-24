@@ -630,24 +630,30 @@ const fotoImg=(p,cls,alt)=>{const f=fotoDe(p);return f?`<img${cls?` class="${cls
 const PCK='prod:'+SB_URL;let PRST=false,PSV=0;
 function pcDb(){return new Promise((ok,no)=>{const r=indexedDB.open('adaptasys-cat',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
 async function pcLer(){try{const d=await pcDb(),c=await new Promise((ok,no)=>{const q=d.transaction('kv').objectStore('kv').get(PCK);q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
-  if(c&&c.v==1&&Array.isArray(c.rows)&&c.rows.length&&c.cur&&!PMAP.size){PMAP=new Map(c.rows);PCUR=c.cur;PFULL=c.full||0;S.products=[...PMAP.values()].filter(p=>p&&!p.ina&&!p.ocat);loc();if(CUST&&tab=='loja'&&!document.querySelector('#v input:focus'))render()}}catch(e){}}
+  if(c&&c.v==1&&Array.isArray(c.rows)&&c.rows.length&&c.cur&&!PMAP.size){PMAP=new Map(c.rows);PCUR=c.cur;PFULL=c.full||0;S.products=[...PMAP.values()].filter(vende);loc();if(CUST&&tab=='loja'&&!document.querySelector('#v input:focus'))render()}}catch(e){}}
 async function pcGrava(){if(Date.now()-PSV<3000||!PCUR)return;PSV=Date.now();try{const d=await pcDb();const t=d.transaction('kv','readwrite');t.objectStore('kv').put({v:1,rows:[...PMAP.entries()],cur:PCUR,full:PFULL},PCK)}catch(e){}}
+/* sem preço e sem estoque (cadastro antigo, ainda não ajustado): fica só na Gestão; não aparece nem é baixado no catálogo */
+const parado=p=>!(+p.p>0)&&!p.livre&&p.est!=null&&p.est!==''&&!(+p.est>0);
+const vende=p=>p&&!p.ina&&!p.ocat&&!parado(p);
+const PFIL='data->>p.not.in.(0,0.00,""),data->>livre.eq.true,data->>est.is.null,data->est.gt.0';let PFILOK=true;
 async function loadProducts(){
   if(!sb||PBUSY)return;PBUSY=true;
   try{
     if(!PRST){PRST=true;await Promise.race([pcLer(),new Promise(r=>setTimeout(r,2000))])}
-    const full=!PCUR||Date.now()-PFULL>864e5;let rows=[],i=0;   // lista completa so 1x por dia (pega produtos apagados); no resto do tempo baixa so o que mudou
+    const full=!PCUR||Date.now()-PFULL>864e5;let rows=[],i=0,topo='';   // lista completa so 1x por dia (pega produtos apagados); no resto do tempo baixa so o que mudou
+    if(full&&PFILOK){const t=await sb.from('products').select('updated_at').order('updated_at',{ascending:false,nullsFirst:false}).limit(1);topo=(!t.error&&t.data&&t.data[0]&&t.data[0].updated_at)||''}   // marcador antes de ler: o resto vem depois como mudança
     for(;;){
       let q=sb.from(PLEVE?'products_leve':'products').select('id,data,updated_at').order(full?'id':'updated_at').range(i,i+999);
-      if(!full)q=q.gt('updated_at',PCUR);
-      const r=await q;if(r.error){if(PLEVE){PLEVE=false;continue}console.warn('catálogo:',r.error.message);return}   // sem a lista leve (SQL não rodado): usa a tabela completa
+      if(!full)q=q.gt('updated_at',PCUR);else if(PFILOK)q=q.or(PFIL);
+      const r=await q;if(r.error){if(full&&PFILOK){PFILOK=false;rows=[];i=0;continue}if(PLEVE){PLEVE=false;continue}console.warn('catálogo:',r.error.message);return}   // sem a lista leve (SQL não rodado): usa a tabela completa
       rows=rows.concat(r.data||[]);
-      if(full&&i==0&&!PMAP.size&&rows.length){rows.forEach(x=>{if(x.data)PMAP.set(x.id,x.data)});S.products=[...PMAP.values()].filter(p=>p&&!p.ina&&!p.ocat);if(CUST&&tab=='loja')render()}   // primeira parte já aparece
+      if(full&&i==0&&!PMAP.size&&rows.length){rows.forEach(x=>{if(x.data)PMAP.set(x.id,x.data)});S.products=[...PMAP.values()].filter(vende);if(CUST&&tab=='loja')render()}   // primeira parte já aparece
       if(!r.data||r.data.length<1000||rows.length>200000)break;i+=1000;
     }
     if(full){PMAP=new Map();PFULL=Date.now()}
     for(const r of rows){if(r.data){PMAP.set(r.id,r.data);delete FOT[r.id]}if(r.updated_at&&r.updated_at>PCUR)PCUR=r.updated_at}
-    S.products=[...PMAP.values()].filter(p=>p&&!p.ina&&!p.ocat);loc();pcGrava();
+    if(topo&&topo>PCUR)PCUR=topo;
+    S.products=[...PMAP.values()].filter(vende);loc();pcGrava();
     if(CUST&&tab=='loja'&&!document.querySelector('#v input:focus'))render();   // mostra assim que terminar de carregar
   }finally{PBUSY=false}
 }
