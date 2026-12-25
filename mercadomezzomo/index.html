@@ -915,8 +915,25 @@ async function finishC(){
   if(res.data&&res.data.id){if(Math.abs(res.data.total-o.total)>0.009)alert('Alguns preços mudaram. Total atualizado: '+R(res.data.total));o=res.data}
   S.mine.unshift(o);loadProducts();S.cart={};co={cid:'',addr:'',loc:null,pay:'Dinheiro',cash:'',obs:''};save();
   if(o.pay=='Online'){go('meus');toastMsg(o.gw=='ip'?'Pedido criado! Em instantes aparece o botão para pagar com a InfinitePay.':'Pedido criado! Agora é só pagar: o Pix aparece em instantes.')}
-  else if(o.pay=='Pix'&&EMP.pix){go('meus');showPix(o,true)}else{alert('Pedido enviado! A loja vai entrar em contato.');go('meus')}
+  else if(o.pay=='Pix'&&EMP.pix){go('meus');await motoFim(o,2600);showPix(o,true)}else{go('meus');await motoFim(o,4200)}
 }
+/* pedido enviado: a motinha da loja passa na tela (retirada: a loja). Some sozinha ou com um toque; o pedido já está salvo antes dela aparecer */
+function motoFim(o,ms){return new Promise(fim=>{let d;try{
+  const ret=o.ent=='retirada',nm=String((me&&me.n)||'').trim().split(/\s+/)[0],roda=x=>`<g transform="translate(${x} 98)"><g class="mfrd"><circle r="20" fill="#14181F"/><circle r="8" fill="#fff"/><path d="M0-16v32M-16 0h32" stroke="#6B7384" stroke-width="3"/></g></g>`,
+   casa=(x,t,p)=>`<path d="M${x} 180v-90l44-34 44 34v90z" fill="${p}"/><path d="M${x-10} 96l54-44 54 44" fill="none" stroke="${t}" stroke-width="10"/><rect x="${x+32}" y="130" width="26" height="50" fill="${t}"/><circle cx="${x+160}" cy="118" r="34" fill="#7CCB62"/><rect x="${x+154}" y="140" width="12" height="40" fill="#8A5722"/>`,
+   vila=x=>casa(x+20,'#C98B4E','#fff')+casa(x+260,'#B3202A','#FFF3D1'),
+   moto=`<g transform="translate(110 74)"><g class="mfmt"><path d="M58 76h64l18-30h16M8 76h80" fill="none" stroke="#14181F" stroke-width="10" stroke-linejoin="round"/><path d="M138 46l24 50" stroke="#14181F" stroke-width="8"/>${roda(36)}${roda(162)}<rect y="16" width="62" height="54" rx="8" fill="var(--ac)"/><path d="M14 34h8l6 18h22l5-13H26" fill="none" stroke="#fff" stroke-width="4"/><path d="M74 72l4-48q22-8 32 4l32 22-5 8-28-10-4 24z" fill="var(--ac)"/><circle cx="98" cy="4" r="17" fill="var(--ac)"/><path d="M100 2h16v9h-16z" fill="#F2B48A"/></g></g>`,
+   loja=`<g transform="translate(105 38)"><rect x="8" y="44" width="164" height="98" fill="#fff"/><rect x="24" y="66" width="72" height="50" rx="4" fill="#BFD9FF"/><rect x="112" y="66" width="42" height="76" rx="4" fill="#8A5722"/>${[0,1,2,3,4].map(i=>`<path d="M${i*36} 14h36v32a18 14 0 0 1-36 0z" fill="${i%2?'#fff':'var(--ac)'}"/>`).join('')}</g>`;
+  d=document.createElement('div');d.id='mfim';d.setAttribute('role','status');
+  d.innerHTML=`<svg class="mfok" viewBox="0 0 100 100" width="104" height="104" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#0E7F3B"/><path d="M27 52l16 16 31-35" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg>
+   <div class="mftt">Pedido enviado!</div><p>${nm?'Obrigado, '+esc(nm)+'! ':''}A loja já recebeu.${ret?' Acompanhe em Pedidos e venha buscar.':''}</p>
+   <svg class="mfcn" viewBox="0 0 390 230" aria-hidden="true"><rect width="390" height="180" fill="#DCEBFF"/><g${ret?'':' class="mfvl"'}>${ret?'':vila(0)+vila(480)}</g><rect y="180" width="390" height="50" fill="#5B6478"/><path${ret?'':' class="mffx"'} d="M-80 205h560" stroke="#fff" stroke-width="4" stroke-dasharray="24 16"/>${ret?loja:moto}</svg>
+   <small>Toque para continuar</small>`;
+  if(!$('#mfst')){const st=document.createElement('style');st.id='mfst';st.textContent='#mfim{position:fixed;inset:0;z-index:9000;background:var(--card);color:var(--tx);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;animation:mfen .25s}#mfim p{margin:6px 24px 26px;font-size:17px;color:var(--mu)}#mfim small{margin-top:22px;font-size:14px;color:var(--mu)}.mftt{font-size:30px;font-weight:800;margin-top:14px}.mfcn{width:100%;max-width:560px;display:block}.mfok{animation:mfpo .5s cubic-bezier(.3,1.6,.5,1)}.mfrd{animation:mfgi .5s linear infinite}.mfmt{animation:mfch .9s cubic-bezier(.2,.8,.3,1),mftr .16s ease-in-out .9s infinite alternate}.mfvl{animation:mfan 4s linear infinite}.mffx{animation:mfdv .35s linear infinite}@keyframes mfen{from{opacity:0}}@keyframes mfpo{from{transform:scale(0)}}@keyframes mfgi{to{transform:rotate(360deg)}}@keyframes mfch{from{transform:translateX(-320px)}}@keyframes mftr{to{transform:translateY(-1.5px)}}@keyframes mfan{to{transform:translateX(-480px)}}@keyframes mfdv{to{transform:translateX(-40px)}}@media(prefers-reduced-motion:reduce){#mfim,#mfim *{animation:none!important}}';document.head.appendChild(st)}
+  document.body.appendChild(d);
+  let foi=false;const sai=()=>{if(foi)return;foi=true;d.remove();fim()};
+  setTimeout(()=>{d.onclick=sai},500);setTimeout(sai,ms||4000);
+ }catch(e){if(d)d.remove();fim()}})}
 vMeus=function(){
   if(!user)return '<div class="card"><p class="mu">Entre na sua conta para ver seus pedidos.</p><button class="b" onclick="go(\'eu\')">Entrar</button></div>';
   setTimeout(loadMeus,0);return '<h2>Meus pedidos</h2><div id="mp">'+mineHtml(S.mine)+'</div>';
@@ -1673,24 +1690,39 @@ function renderAcc(){
 const distM=(a,b)=>{const R=6371000,t=x=>x*Math.PI/180,dl=t(b.lat-a.lat),dn=t(b.lng-a.lng),h=Math.sin(dl/2)**2+Math.cos(t(a.lat))*Math.cos(t(b.lat))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
 async function gpsPermissao(){try{if(navigator.permissions&&navigator.permissions.query)return (await navigator.permissions.query({name:'geolocation'})).state}catch(e){}return 'prompt'}
 /* leitura rápida e silenciosa: para assim que ficar bom (≤30 m) ou no tempo limite; nunca mostra alerta */
+let _locMot='';   // por que não achou: 'neg' (bloqueada), 'apx' (só aproximada) ou '' (sem sinal)
 function locRapida(ms){
   return new Promise(async res=>{
-    if(!navigator.geolocation||await gpsPermissao()=='denied')return res(null);
-    let best=null,done=false,id;
-    const fim=()=>{if(done)return;done=true;try{navigator.geolocation.clearWatch(id)}catch(e){}clearTimeout(tm);res(best&&best.acc<=500?{lat:+best.lat.toFixed(6),lng:+best.lng.toFixed(6),acc:Math.max(1,Math.round(best.acc))}:null)};
-    const tm=setTimeout(fim,ms||12000);
-    id=navigator.geolocation.watchPosition(p=>{const x={lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy||9999};if(!best||x.acc<best.acc)best=x;if(best.acc<=30)fim()},()=>fim(),{enableHighAccuracy:true,maximumAge:30000,timeout:ms||12000});
+    _locMot='';ms=ms||12000;const est=navigator.geolocation?await gpsPermissao():'denied';
+    if(est=='denied'){_locMot='neg';return res(null)}
+    let best=null,done=false,id,tm,vig,t0=Date.now();
+    const fim=()=>{if(done)return;done=true;try{navigator.geolocation.clearWatch(id)}catch(e){}clearTimeout(tm);clearInterval(vig);if(best&&best.acc>500)_locMot='apx';
+      res(best&&best.acc<=500?{lat:+best.lat.toFixed(6),lng:+best.lng.toFixed(6),acc:Math.max(1,Math.round(best.acc))}:null)};
+    const conta=()=>{clearTimeout(tm);clearInterval(vig);tm=setTimeout(fim,ms)};
+    /* enquanto o celular pergunta "Permitir?", o tempo não corre: só conta depois da resposta (no máximo 1 minuto) */
+    if(est=='granted')conta();else{tm=setTimeout(fim,60000);vig=setInterval(async()=>{const p=await gpsPermissao();if(!done&&p=='granted')conta()},700)}
+    const ve=p=>{if(done)return;const x={lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy||9999};if(!best){best=x;if(est!='granted')conta()}else if(x.acc<best.acc)best=x;if(best.acc<=30)fim()};
+    /* o iPhone costuma responder "sem posição" uma ou duas vezes antes de achar: só desiste na hora se a pessoa não permitiu */
+    const er=e=>{if(e&&e.code==1){_locMot='neg';fim()}else if(!done&&!best&&Date.now()-t0>1000)navigator.geolocation.getCurrentPosition(ve,()=>{},{enableHighAccuracy:false,maximumAge:300000,timeout:8000})};
+    id=navigator.geolocation.watchPosition(ve,er,{enableHighAccuracy:true,maximumAge:30000,timeout:ms});
   });
+}
+/* explica o que fazer, com o caminho certo de cada celular */
+function notaSemLoc(){
+  const ios=isIOS,ap=/CriOS/.test(UA)?'Chrome':/FxiOS/.test(UA)?'Firefox':'Sites do Safari',fim=' Se preferir, digite sua rua abaixo.';
+  notaLoc(_locMot=='neg'?(ios?`<b>A localização está bloqueada no iPhone.</b> Abra <b>Ajustes › Privacidade e Segurança › Serviços de Localização</b>, deixe ligado, toque em <b>${ap}</b> e marque <b>Durante o Uso</b>. Depois volte aqui e toque em "Usar minha localização".`:'<b>A localização está bloqueada.</b> Toque no cadeado ao lado do endereço do site › Permissões › Localização › Permitir. Depois toque em "Usar minha localização".')+fim
+    :_locMot=='apx'?(ios?`<b>O iPhone mandou só a região, não o lugar certo.</b> Em <b>Ajustes › Privacidade e Segurança › Serviços de Localização › ${ap}</b>, ligue <b>Localização Exata</b> e tente de novo.`:'<b>O celular mandou só a região.</b> Ligue a <b>localização precisa</b> nas configurações e tente de novo.')+fim
+    :'Não consegui achar sua localização agora. Toque em "Usar minha localização" para tentar de novo, busque sua rua abaixo ou digite o endereço.');
 }
 function notaLoc(h){const e=$('#cl');if(e)e.innerHTML=h}
 let _autoTent=false;
 async function autoLocal(){
   if(_autoTent||!$('#f-rua'))return;_autoTent=true;
   if((cLoc||(me&&me.loc))&&$('#f-rua').value.trim())return;
-  if(await gpsPermissao()=='denied')return notaLoc('Sem problema: digite sua rua abaixo ou use a busca. Se quiser a localização automática, libere em Configurações do celular › Localização.');
-  notaLoc('📡 Procurando onde você está…');
+  if(await gpsPermissao()=='denied'){_locMot='neg';return notaSemLoc()}
+  notaLoc('📡 Procurando onde você está… Se o celular perguntar, toque em <b>Permitir</b>.');
   const l=await locRapida(12000);
-  if(!l)return notaLoc('Não consegui achar sua localização agora. Sem problema: busque sua rua abaixo ou digite o endereço.');
+  if(!l)return notaSemLoc();
   await aplicaLoc(l);
 }
 async function aplicaLoc(l){
@@ -1702,6 +1734,7 @@ async function aplicaLoc(l){
 async function gpsRapido(){
   notaLoc('📡 Procurando onde você está…');
   const l=await locRapida(15000);
+  if(!l&&_locMot)return notaSemLoc();
   if(!l){notaLoc('Não consegui pelo GPS agora. Busque sua rua abaixo, ou <a href="#" onclick="gpsFill(r=>{cLoc=r.loc;fillAddr(r);confBox()});return false">tente o GPS preciso</a>.');return}
   await aplicaLoc(l);
 }
