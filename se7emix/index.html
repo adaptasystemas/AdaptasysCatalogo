@@ -1690,24 +1690,39 @@ function renderAcc(){
 const distM=(a,b)=>{const R=6371000,t=x=>x*Math.PI/180,dl=t(b.lat-a.lat),dn=t(b.lng-a.lng),h=Math.sin(dl/2)**2+Math.cos(t(a.lat))*Math.cos(t(b.lat))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
 async function gpsPermissao(){try{if(navigator.permissions&&navigator.permissions.query)return (await navigator.permissions.query({name:'geolocation'})).state}catch(e){}return 'prompt'}
 /* leitura rápida e silenciosa: para assim que ficar bom (≤30 m) ou no tempo limite; nunca mostra alerta */
+let _locMot='';   // por que não achou: 'neg' (bloqueada), 'apx' (só aproximada) ou '' (sem sinal)
 function locRapida(ms){
   return new Promise(async res=>{
-    if(!navigator.geolocation||await gpsPermissao()=='denied')return res(null);
-    let best=null,done=false,id;
-    const fim=()=>{if(done)return;done=true;try{navigator.geolocation.clearWatch(id)}catch(e){}clearTimeout(tm);res(best&&best.acc<=500?{lat:+best.lat.toFixed(6),lng:+best.lng.toFixed(6),acc:Math.max(1,Math.round(best.acc))}:null)};
-    const tm=setTimeout(fim,ms||12000);
-    id=navigator.geolocation.watchPosition(p=>{const x={lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy||9999};if(!best||x.acc<best.acc)best=x;if(best.acc<=30)fim()},()=>fim(),{enableHighAccuracy:true,maximumAge:30000,timeout:ms||12000});
+    _locMot='';ms=ms||12000;const est=navigator.geolocation?await gpsPermissao():'denied';
+    if(est=='denied'){_locMot='neg';return res(null)}
+    let best=null,done=false,id,tm,vig,t0=Date.now();
+    const fim=()=>{if(done)return;done=true;try{navigator.geolocation.clearWatch(id)}catch(e){}clearTimeout(tm);clearInterval(vig);if(best&&best.acc>500)_locMot='apx';
+      res(best&&best.acc<=500?{lat:+best.lat.toFixed(6),lng:+best.lng.toFixed(6),acc:Math.max(1,Math.round(best.acc))}:null)};
+    const conta=()=>{clearTimeout(tm);clearInterval(vig);tm=setTimeout(fim,ms)};
+    /* enquanto o celular pergunta "Permitir?", o tempo não corre: só conta depois da resposta (no máximo 1 minuto) */
+    if(est=='granted')conta();else{tm=setTimeout(fim,60000);vig=setInterval(async()=>{const p=await gpsPermissao();if(!done&&p=='granted')conta()},700)}
+    const ve=p=>{if(done)return;const x={lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy||9999};if(!best){best=x;if(est!='granted')conta()}else if(x.acc<best.acc)best=x;if(best.acc<=30)fim()};
+    /* o iPhone costuma responder "sem posição" uma ou duas vezes antes de achar: só desiste na hora se a pessoa não permitiu */
+    const er=e=>{if(e&&e.code==1){_locMot='neg';fim()}else if(!done&&!best&&Date.now()-t0>1000)navigator.geolocation.getCurrentPosition(ve,()=>{},{enableHighAccuracy:false,maximumAge:300000,timeout:8000})};
+    id=navigator.geolocation.watchPosition(ve,er,{enableHighAccuracy:true,maximumAge:30000,timeout:ms});
   });
+}
+/* explica o que fazer, com o caminho certo de cada celular */
+function notaSemLoc(){
+  const ios=isIOS,ap=/CriOS/.test(UA)?'Chrome':/FxiOS/.test(UA)?'Firefox':'Sites do Safari',fim=' Se preferir, digite sua rua abaixo.';
+  notaLoc(_locMot=='neg'?(ios?`<b>A localização está bloqueada no iPhone.</b> Abra <b>Ajustes › Privacidade e Segurança › Serviços de Localização</b>, deixe ligado, toque em <b>${ap}</b> e marque <b>Durante o Uso</b>. Depois volte aqui e toque em "Usar minha localização".`:'<b>A localização está bloqueada.</b> Toque no cadeado ao lado do endereço do site › Permissões › Localização › Permitir. Depois toque em "Usar minha localização".')+fim
+    :_locMot=='apx'?(ios?`<b>O iPhone mandou só a região, não o lugar certo.</b> Em <b>Ajustes › Privacidade e Segurança › Serviços de Localização › ${ap}</b>, ligue <b>Localização Exata</b> e tente de novo.`:'<b>O celular mandou só a região.</b> Ligue a <b>localização precisa</b> nas configurações e tente de novo.')+fim
+    :'Não consegui achar sua localização agora. Toque em "Usar minha localização" para tentar de novo, busque sua rua abaixo ou digite o endereço.');
 }
 function notaLoc(h){const e=$('#cl');if(e)e.innerHTML=h}
 let _autoTent=false;
 async function autoLocal(){
   if(_autoTent||!$('#f-rua'))return;_autoTent=true;
   if((cLoc||(me&&me.loc))&&$('#f-rua').value.trim())return;
-  if(await gpsPermissao()=='denied')return notaLoc('Sem problema: digite sua rua abaixo ou use a busca. Se quiser a localização automática, libere em Configurações do celular › Localização.');
-  notaLoc('📡 Procurando onde você está…');
+  if(await gpsPermissao()=='denied'){_locMot='neg';return notaSemLoc()}
+  notaLoc('📡 Procurando onde você está… Se o celular perguntar, toque em <b>Permitir</b>.');
   const l=await locRapida(12000);
-  if(!l)return notaLoc('Não consegui achar sua localização agora. Sem problema: busque sua rua abaixo ou digite o endereço.');
+  if(!l)return notaSemLoc();
   await aplicaLoc(l);
 }
 async function aplicaLoc(l){
@@ -1719,6 +1734,7 @@ async function aplicaLoc(l){
 async function gpsRapido(){
   notaLoc('📡 Procurando onde você está…');
   const l=await locRapida(15000);
+  if(!l&&_locMot)return notaSemLoc();
   if(!l){notaLoc('Não consegui pelo GPS agora. Busque sua rua abaixo, ou <a href="#" onclick="gpsFill(r=>{cLoc=r.loc;fillAddr(r);confBox()});return false">tente o GPS preciso</a>.');return}
   await aplicaLoc(l);
 }
